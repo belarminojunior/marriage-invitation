@@ -8,7 +8,7 @@ export function VenueSection({ event }: { event: EventSettings }) {
   const query = encodeURIComponent(event.mapQuery || event.venueAddress || event.venueName);
 
   return (
-    <section className={styles.section}>
+    <section className={`${styles.section} ${styles.venueSection}`}>
       <div className={styles.countdown}>
         <div className={styles.countdownInner}>
           <h2 className={styles.countdownTitle}>Faltam poucos dias</h2>

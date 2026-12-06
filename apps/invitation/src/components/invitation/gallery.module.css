@@ -1,5 +1,6 @@
 .section {
-  min-height: auto;
+  display: flex;
+  flex-direction: column;
 }
 
 .hint {
@@ -39,6 +40,7 @@
   position: relative;
   width: 100%;
   aspect-ratio: 4 / 5;
+  max-height: calc(100svh - 280px);
   padding: 0;
   border: 1px solid var(--ink);
   outline: 8px solid var(--paper-light);
@@ -106,6 +108,7 @@
   position: relative;
   width: 100%;
   aspect-ratio: 3 / 4;
+  max-height: calc(100svh - 240px);
   overflow: hidden;
   background: #f2f2f2;
 }

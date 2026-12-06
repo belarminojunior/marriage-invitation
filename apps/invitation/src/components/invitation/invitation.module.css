@@ -1,11 +1,13 @@
 /* ------------------------------------------------------------------ shared */
 
+/* Every section fills at least one screen (phone or computer); taller content simply scrolls on. */
 .section {
   position: relative;
   min-height: 100svh;
   overflow: hidden;
   background: var(--paper);
   color: var(--ink);
+  scroll-snap-align: start;
 }
 
 .column {
@@ -15,6 +17,23 @@
   margin: 0 auto;
   display: flex;
   flex-direction: column;
+  justify-content: center;
+}
+
+/* Location: the countdown grows to fill the screen above the venue and map. */
+.venueSection {
+  display: flex;
+  flex-direction: column;
+}
+
+.venueSection .countdown {
+  flex: 1;
+  display: flex;
+  align-items: center;
+}
+
+.venueSection .countdownInner {
+  width: 100%;
 }
 
 .eyebrow {
@@ -1448,4 +1467,23 @@
 .sheetWarning svg {
   flex-shrink: 0;
   margin-top: 1px;
+}
+
+/* ------------------------------------------------------------------ one screen per section */
+
+/* Scrolling settles on the start of the nearest section, so each screen shows one section.
+   "proximity" (not "mandatory") still lets guests scroll freely through tall sections. */
+:global(html:has(main[data-template])) {
+  scroll-snap-type: y proximity;
+}
+
+:global(main[data-template] section) {
+  scroll-snap-align: start;
+}
+
+/* Computers: a wider column so each screen-sized section doesn't look like a phone in the middle. */
+@media (min-width: 1024px) {
+  :global(main[data-template]) {
+    --column: 600px;
+  }
 }

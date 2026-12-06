@@ -112,6 +112,8 @@
 .editorialPhoto {
   width: 100%;
   aspect-ratio: 4 / 5;
+  /* Keep the whole cover on one screen. */
+  max-height: calc(100svh - 400px);
   object-fit: cover;
   border: 1px solid var(--ink);
   padding: 8px;
@@ -378,4 +380,49 @@
   font-weight: 700;
   letter-spacing: 3px;
   text-transform: uppercase;
+}
+
+/* Computers: Editorial becomes a two-page spread — names on the left, the photo on the right. */
+@media (min-width: 1024px) {
+  .editorial {
+    display: flex;
+    align-items: center;
+  }
+
+  .editorialInner {
+    width: 100%;
+    max-width: 1100px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 0.8fr);
+    grid-template-rows: auto auto 1fr auto;
+    column-gap: 56px;
+    row-gap: 18px;
+  }
+
+  .editorialMast,
+  .editorialInner > :nth-child(2) {
+    grid-column: 1 / -1;
+  }
+
+  .editorialNames {
+    grid-column: 1;
+    grid-row: 3;
+    align-self: center;
+    font-size: clamp(84px, 8vw, 132px);
+  }
+
+  .editorialFigure {
+    grid-column: 2;
+    grid-row: 3 / 5;
+  }
+
+  .editorialPhoto {
+    max-height: calc(100svh - 240px);
+  }
+
+  .editorialOpen {
+    grid-column: 1;
+    grid-row: 4;
+    align-self: end;
+  }
 }

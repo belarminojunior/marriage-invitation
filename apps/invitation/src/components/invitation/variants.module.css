@@ -194,7 +194,8 @@
 /* ------------------------------------------------------------------ big date */
 
 .bigDateSection {
-  min-height: auto;
+  display: flex;
+  flex-direction: column;
 }
 
 .bigDate {
