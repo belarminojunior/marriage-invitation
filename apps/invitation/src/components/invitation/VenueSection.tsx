@@ -1,5 +1,5 @@
 import { ceremonyStart, type EventSettings } from "@wedding/core/event";
-import { CarIcon, NavigateIcon, PinIcon } from "@wedding/core/icons";
+import { NavigateIcon } from "@wedding/core/icons";
 import { Countdown } from "./Countdown";
 import styles from "./invitation.module.css";
 
@@ -33,33 +33,16 @@ export function VenueSection({ event }: { event: EventSettings }) {
           />
         </div>
 
-        <div className={styles.twoButtons}>
-          <a
-            className={styles.pillDark}
-            href={`https://www.google.com/maps/dir/?api=1&destination=${query}`}
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <NavigateIcon />
-            Direções
-          </a>
-          <a
-            className={styles.pillOutline}
-            href={`https://waze.com/ul?q=${query}&navigate=yes`}
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <PinIcon />
-            Waze
-          </a>
-        </div>
+        <a
+          className={styles.pillDark}
+          href={`https://www.google.com/maps/dir/?api=1&destination=${query}`}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <NavigateIcon />
+          Como chegar
+        </a>
 
-        {event.parkingNote && (
-          <div className={styles.note}>
-            <CarIcon size={22} />
-            <p>{event.parkingNote}</p>
-          </div>
-        )}
       </div>
     </section>
   );

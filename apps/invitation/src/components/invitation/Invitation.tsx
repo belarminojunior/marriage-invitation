@@ -6,6 +6,8 @@ import { CoverSection } from "./CoverSection";
 import { GallerySection } from "./GallerySection";
 import { GiftsSection } from "./GiftsSection";
 import { layoutFor, type SectionKey } from "./layouts";
+import { Marquee, MotionRoot, Reveal } from "./Motion";
+import m from "./motion.module.css";
 import { ProgramSection } from "./ProgramSection";
 import { RsvpSection } from "./RsvpSection";
 import { SaveTheDateSection } from "./SaveTheDateSection";
@@ -34,16 +36,30 @@ export function Invitation({ event, invite, gifts }: InvitationProps) {
         giftsEnabled={event.giftsEnabled}
       />
     ),
-    gallery: <GallerySection photos={event.galleryPhotos} quote={event.galleryQuote} />,
+    gallery: <GallerySection photos={event.galleryPhotos} quote={event.galleryQuote} variant={layout.gallery} />,
     gifts: event.giftsEnabled ? <GiftsSection invite={invite} gifts={gifts} /> : null,
   };
 
   return (
-    <main data-template={event.template} style={layout.theme}>
-      <CoverSection event={event} variant={layout.cover} />
-      {layout.order.map((key) => (
-        <Fragment key={key}>{sections[key]}</Fragment>
-      ))}
-    </main>
+    <MotionRoot>
+      <main data-template={event.template} style={layout.theme}>
+        <CoverSection event={event} variant={layout.cover} />
+        {layout.cover === "moderno" && (
+          <div className={m.bands}>
+            <Marquee className={m.bandRed} text={`${event.bride} ✦ ${event.groom} ✦ vamos casar-nos ✦`} />
+            <Marquee className={m.bandBlack} text={`${event.venueName} ✦ ${event.city} ✦`} reverse />
+          </div>
+        )}
+        {layout.order.map((key) =>
+          sections[key] ? (
+            <Reveal key={key} variant={layout.reveal}>
+              {sections[key]}
+            </Reveal>
+          ) : (
+            <Fragment key={key} />
+          ),
+        )}
+      </main>
+    </MotionRoot>
   );
 }

@@ -10,11 +10,15 @@ export type SectionKey = "date" | "program" | "venue" | "rsvp" | "gallery" | "gi
 export type CoverVariant = TemplateId;
 export type ProgramVariant = "timeline" | "numbered" | "list" | "cards" | "bigtime";
 export type DateVariant = "calendar" | "bigdate";
+export type GalleryVariant = "mosaic" | "spread" | "stories" | "polaroids" | "filmstrip";
+export type RevealVariant = "rise" | "wipe" | "fade" | "float" | "slide";
 
 export interface Layout {
   cover: CoverVariant;
   program: ProgramVariant;
   date: DateVariant;
+  gallery: GalleryVariant;
+  reveal: RevealVariant;
   order: SectionKey[];
   theme: CSSProperties;
 }
@@ -26,6 +30,8 @@ export const LAYOUTS: Record<TemplateId, Layout> = {
     cover: "classico",
     program: "timeline",
     date: "calendar",
+    gallery: "mosaic",
+    reveal: "rise",
     order: ["date", "program", "venue", "rsvp", "gallery", "gifts"],
     theme: vars({}),
   },
@@ -33,6 +39,8 @@ export const LAYOUTS: Record<TemplateId, Layout> = {
     cover: "editorial",
     program: "numbered",
     date: "bigdate",
+    gallery: "spread",
+    reveal: "wipe",
     order: ["program", "gallery", "date", "venue", "rsvp", "gifts"],
     theme: vars({
       "--paper": "#f6f1e9",
@@ -57,6 +65,8 @@ export const LAYOUTS: Record<TemplateId, Layout> = {
     cover: "minimalista",
     program: "list",
     date: "bigdate",
+    gallery: "stories",
+    reveal: "fade",
     order: ["date", "venue", "program", "rsvp", "gallery", "gifts"],
     theme: vars({
       "--paper": "#ffffff",
@@ -86,6 +96,8 @@ export const LAYOUTS: Record<TemplateId, Layout> = {
     cover: "jardim",
     program: "cards",
     date: "calendar",
+    gallery: "polaroids",
+    reveal: "float",
     order: ["program", "date", "gallery", "venue", "rsvp", "gifts"],
     theme: vars({
       "--paper": "#eef0e6",
@@ -108,6 +120,8 @@ export const LAYOUTS: Record<TemplateId, Layout> = {
     cover: "moderno",
     program: "bigtime",
     date: "bigdate",
+    gallery: "filmstrip",
+    reveal: "slide",
     order: ["venue", "program", "date", "rsvp", "gallery", "gifts"],
     theme: vars({
       "--paper": "#ebe8e1",

@@ -4,7 +4,9 @@ import type { MouseEvent } from "react";
 import type { EventSettings } from "@wedding/core/event";
 import { ChevronDown, ImageIcon } from "@wedding/core/icons";
 import type { CoverVariant } from "./layouts";
+import { DrawnRule, EnvelopeIntro, LetterReveal, Marquee, ParallaxPhoto, Petals } from "./Motion";
 import { MusicPlayer, startMusic } from "./MusicPlayer";
+import m from "./motion.module.css";
 import styles from "./invitation.module.css";
 import c from "./covers.module.css";
 
@@ -49,6 +51,7 @@ export function CoverSection({ event, variant }: CoverSectionProps) {
               <span>O casamento</span>
               <span>{event.monogram}</span>
             </p>
+            <Marquee className={m.ticker} text={`Vamos casar-nos — ${event.bride} & ${event.groom} —`} />
             <h1 className={c.editorialNames}>
               <span>{event.bride}</span>
               <span className={c.editorialAmp}>&amp;</span>
@@ -72,10 +75,10 @@ export function CoverSection({ event, variant }: CoverSectionProps) {
         <section className={c.minimal} aria-label="Capa do convite">
           <p className={c.minimalKicker}>Vamos casar-nos</p>
           <h1 className={c.minimalNames}>
-            <span>{event.bride}</span>
-            <span className={c.minimalRule} aria-hidden="true" />
+            <LetterReveal text={event.bride} delay={0.2} />
+            <DrawnRule className={c.minimalRule} delay={0.2 + event.bride.length * 0.07} />
             <span className="visually-hidden">e</span>
-            <span>{event.groom}</span>
+            <LetterReveal text={event.groom} delay={0.6 + event.bride.length * 0.07} />
           </h1>
           <button type="button" className={c.minimalOpen} onClick={openInvitation}>
             Abrir
@@ -87,6 +90,7 @@ export function CoverSection({ event, variant }: CoverSectionProps) {
     case "jardim":
       return (
         <section className={c.garden} aria-label="Capa do convite">
+          <Petals />
           <div className={c.gardenArchWrap}>
             <Leaves className={c.gardenLeavesLeft} />
             <Photo event={event} className={c.gardenArch} fallback={c.photoFallbackGarden} />
@@ -109,7 +113,9 @@ export function CoverSection({ event, variant }: CoverSectionProps) {
     case "moderno":
       return (
         <section className={c.modern} aria-label="Capa do convite">
-          <Photo event={event} className={c.modernPhoto} fallback={c.photoFallbackDark} />
+          <ParallaxPhoto className={c.modernPhotoWrap}>
+            <Photo event={event} className={c.modernPhoto} fallback={c.photoFallbackDark} />
+          </ParallaxPhoto>
           <p className={c.modernSide} aria-hidden="true">
             Vamos casar-nos
           </p>
@@ -133,6 +139,7 @@ export function CoverSection({ event, variant }: CoverSectionProps) {
     default:
       return (
         <section className={styles.cover} aria-label="Capa do convite">
+          <EnvelopeIntro monogram={event.monogram} names={`${event.bride} & ${event.groom}`} />
           {event.coverPhotoUrl ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img className={styles.coverPhoto} src={event.coverPhotoUrl} alt={`${event.bride} e ${event.groom}`} />

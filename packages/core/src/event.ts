@@ -6,8 +6,8 @@ import { DEFAULT_TEMPLATE, isTemplateId, type TemplateId } from "./templates";
  * It is stored in the Google Sheet ("Evento" tab) and read by the invitation on every visit,
  * so nothing guest-facing is hard-coded. `wedding.ts` only provides the first defaults.
  */
-export const SCHEDULE_ICONS = ["welcome", "ceremony", "dinner", "cake", "party"] as const;
-export type ScheduleIcon = (typeof SCHEDULE_ICONS)[number];
+import { isScheduleIcon, type ScheduleIcon } from "./schedule-icons";
+export { SCHEDULE_ICONS, SCHEDULE_ICON_LABELS, isScheduleIcon, type ScheduleIcon } from "./schedule-icons";
 
 export interface ScheduleItem {
   icon: ScheduleIcon;
@@ -41,7 +41,6 @@ export interface EventSettings {
   venueShortAddress: string;
   venueAddress: string;
   mapQuery: string;
-  parkingNote: string;
   galleryQuote: string;
   galleryPhotos: string[];
   giftsEnabled: boolean;
@@ -50,14 +49,6 @@ export interface EventSettings {
 /** The venue is in Mozambique (no daylight saving), so the ceremony time has a fixed offset. */
 export const EVENT_TIME_ZONE = wedding.timeZone;
 const UTC_OFFSET = "+02:00";
-
-export const SCHEDULE_ICON_LABELS: Record<ScheduleIcon, string> = {
-  welcome: "Boas-vindas (copo)",
-  ceremony: "Cerimónia (alianças)",
-  dinner: "Jantar (prato)",
-  cake: "Bolo",
-  party: "Festa (música)",
-};
 
 /** Field order and the labels shown in the "Evento" tab of the sheet. */
 export const EVENT_FIELDS: { key: keyof EventSettings; label: string }[] = [
@@ -83,7 +74,6 @@ export const EVENT_FIELDS: { key: keyof EventSettings; label: string }[] = [
   { key: "venueShortAddress", label: "Local · endereço curto" },
   { key: "venueAddress", label: "Local · endereço" },
   { key: "mapQuery", label: "Local · pesquisa no mapa" },
-  { key: "parkingNote", label: "Nota de estacionamento" },
   { key: "galleryQuote", label: "Galeria · frase" },
   { key: "galleryPhotos", label: "Galeria · fotos (JSON)" },
   { key: "giftsEnabled", label: "Lista de presentes visível" },
@@ -114,7 +104,6 @@ export function defaultEvent(): EventSettings {
     venueShortAddress: wedding.venue.shortAddress,
     venueAddress: wedding.venue.address,
     mapQuery: wedding.venue.mapQuery,
-    parkingNote: wedding.venue.parkingNote,
     galleryQuote: wedding.gallery.quote,
     galleryPhotos: [],
     giftsEnabled: false,
@@ -146,7 +135,7 @@ const isString = (x: unknown): x is string => typeof x === "string" && x.trim() 
 const isScheduleItem = (x: unknown): x is ScheduleItem =>
   typeof x === "object" &&
   x !== null &&
-  SCHEDULE_ICONS.includes((x as ScheduleItem).icon) &&
+  isScheduleIcon((x as ScheduleItem).icon) &&
   typeof (x as ScheduleItem).label === "string" &&
   typeof (x as ScheduleItem).time === "string";
 

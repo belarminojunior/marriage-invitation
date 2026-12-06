@@ -1,6 +1,7 @@
-import type { EventSettings } from "@wedding/core/event";
-import { CalendarPlusIcon, PinIcon } from "@wedding/core/icons";
+import { ceremonyStart, type EventSettings } from "@wedding/core/event";
+import { PinIcon } from "@wedding/core/icons";
 import { WEEKDAYS_PT, weddingDateDots, weddingMonth } from "@wedding/core/wedding-date";
+import { AddToCalendar } from "./AddToCalendar";
 import styles from "./invitation.module.css";
 
 /** 2 · Save the date: monogram and month calendar with the day circled by a heart. */
@@ -61,10 +62,13 @@ export function SaveTheDateSection({ event }: { event: EventSettings }) {
             <PinIcon size={14} />
             {event.venueShortAddress}
           </p>
-          <a href="/api/calendar" className={styles.pillDark} style={{ marginTop: 6, minHeight: 44, fontSize: 11, letterSpacing: 2 }}>
-            <CalendarPlusIcon size={15} />
-            Adicionar ao calendário
-          </a>
+          <AddToCalendar
+            title={`Casamento de ${event.bride} & ${event.groom}`}
+            start={ceremonyStart(event)}
+            location={event.mapQuery || event.venueAddress || event.venueName}
+            details={event.schedule.map((s) => `${s.time} ${s.label}`).join("\n")}
+            style={{ marginTop: 6, minHeight: 44, fontSize: 11, letterSpacing: 2 }}
+          />
         </div>
       </div>
     </section>

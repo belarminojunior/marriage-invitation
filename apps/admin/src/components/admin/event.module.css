@@ -142,7 +142,7 @@
 
 .scheduleRow {
   display: grid;
-  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.4fr) 96px 44px;
+  grid-template-columns: 52px minmax(0, 1fr) 96px 44px;
   gap: 6px;
   align-items: center;
 }
@@ -151,13 +151,10 @@
   padding: 10px 6px;
 }
 
-@media (max-width: 520px) {
+@media (max-width: 400px) {
   .scheduleRow {
-    grid-template-columns: minmax(0, 1fr) 96px 44px;
-  }
-
-  .scheduleRow .select {
-    grid-column: 1 / -1;
+    grid-template-columns: 52px minmax(0, 1fr) 84px 36px;
+    gap: 4px;
   }
 }
 
@@ -539,4 +536,63 @@
   font-size: 22px;
   line-height: 0.9;
   letter-spacing: -0.5px;
+}
+
+/* ------------------------------------------------------------------ programme icon picker */
+
+.iconPicker {
+  position: relative;
+}
+
+.iconPickerButton {
+  width: 52px;
+  height: 52px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--line-strong);
+  border-radius: 12px;
+  background: var(--paper-light);
+  color: var(--ink);
+}
+
+.iconGrid {
+  position: absolute;
+  z-index: 20;
+  top: calc(100% + 6px);
+  left: 0;
+  width: min(330px, calc(100vw - 56px));
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 4px;
+  padding: 8px;
+  border-radius: 14px;
+  background: #fff;
+  border: 1px solid var(--line-strong);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.16);
+}
+
+.iconOption {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  min-height: 70px;
+  padding: 6px 2px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--ink);
+  font-size: 9.5px;
+  font-weight: 600;
+  line-height: 1.15;
+  text-align: center;
+}
+
+.iconOption:hover {
+  background: var(--paper);
+}
+
+.iconOption[aria-pressed="true"] {
+  border-color: var(--ink);
+  background: var(--gold-light);
 }

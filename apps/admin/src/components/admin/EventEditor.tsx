@@ -4,8 +4,9 @@ import { useState, useTransition, type ReactNode } from "react";
 import { upload } from "@vercel/blob/client";
 import { saveEvent } from "@/app/actions/event";
 import { ChevronLeft, ChevronRight, CloseIcon, ImageIcon, MusicIcon, PlusIcon } from "@wedding/core/icons";
-import { SCHEDULE_ICONS, SCHEDULE_ICON_LABELS, type EventSettings, type ScheduleIcon } from "@wedding/core/event";
+import type { EventSettings } from "@wedding/core/event";
 import { HostHeader, useToast } from "./HostChrome";
+import { IconPicker } from "./IconPicker";
 import { TemplatePicker } from "./TemplatePicker";
 import styles from "./event.module.css";
 import host from "./host.module.css";
@@ -193,12 +194,11 @@ export function EventEditor({
           </div>
           <Field label="Endereço completo" value={event.venueAddress} onChange={(v) => set("venueAddress", v)} />
           <Field
-            label="Pesquisa no mapa (Google Maps / Waze)"
+            label="Pesquisa no mapa (Google Maps)"
             value={event.mapQuery}
             placeholder="Nome do local, cidade, país"
             onChange={(v) => set("mapQuery", v)}
           />
-          <Field label="Nota de estacionamento" value={event.parkingNote} multiline onChange={(v) => set("parkingNote", v)} />
         </Section>
 
         <Section title="Convite e programa">
@@ -206,19 +206,11 @@ export function EventEditor({
           <ul className={styles.schedule}>
             {event.schedule.map((item, i) => (
               <li key={i} className={styles.scheduleRow}>
-                <label className="visually-hidden" htmlFor={`icon-${i}`}>Ícone do momento {i + 1}</label>
-                <select
-                  id={`icon-${i}`}
-                  className={styles.select}
+                <IconPicker
                   value={item.icon}
-                  onChange={(e) => setScheduleItem(i, { icon: e.target.value as ScheduleIcon })}
-                >
-                  {SCHEDULE_ICONS.map((icon) => (
-                    <option key={icon} value={icon}>
-                      {SCHEDULE_ICON_LABELS[icon]}
-                    </option>
-                  ))}
-                </select>
+                  label={item.label || `Momento ${i + 1}`}
+                  onChange={(icon) => setScheduleItem(i, { icon })}
+                />
                 <input
                   className={styles.input}
                   aria-label={`Momento ${i + 1}`}
@@ -246,7 +238,7 @@ export function EventEditor({
           <button
             type="button"
             className={styles.addButton}
-            onClick={() => set("schedule", [...event.schedule, { icon: "party", label: "", time: "" }])}
+            onClick={() => set("schedule", [...event.schedule, { icon: "heart", label: "", time: "" }])}
           >
             <PlusIcon size={14} />
             Adicionar momento

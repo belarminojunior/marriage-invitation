@@ -1,0 +1,209 @@
+/* ------------------------------------------------------------------ marquee */
+
+.marquee {
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.marqueeTrack {
+  display: inline-flex;
+  animation: marquee 28s linear infinite;
+}
+
+.marqueeReverse {
+  animation-direction: reverse;
+}
+
+.marqueeTrack span {
+  padding-right: 2.5em;
+}
+
+@keyframes marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .marqueeTrack { animation: none; }
+}
+
+/* ------------------------------------------------------------------ petals */
+
+.petals {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  color: #e7b8b0;
+}
+
+.petal {
+  position: absolute;
+  top: 0;
+  opacity: 0;
+}
+
+.petal:nth-child(3n) {
+  color: #fff6f0;
+}
+
+.petal:nth-child(3n + 1) {
+  color: #c9d3b4;
+}
+
+/* ------------------------------------------------------------------ envelope (Clássico) */
+
+.envelopeScreen {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 28px;
+  background:
+    radial-gradient(circle at 50% 40%, rgba(201, 165, 106, 0.18) 0, rgba(201, 165, 106, 0) 320px),
+    var(--ink-deep);
+  perspective: 1200px;
+}
+
+.envelope {
+  position: relative;
+  width: min(320px, 82vw);
+  aspect-ratio: 1.45;
+}
+
+.pocket {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  background:
+    linear-gradient(to top right, #e9dfcc 50%, transparent 50.5%) left bottom / 50% 100% no-repeat,
+    linear-gradient(to top left, #e3d7c1 50%, transparent 50.5%) right bottom / 50% 100% no-repeat,
+    linear-gradient(to top, #efe6d6 0 46%, transparent 46%);
+  border-radius: 6px;
+  box-shadow: 0 30px 60px rgba(0, 0, 0, 0.45);
+}
+
+.envelope::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  border-radius: 6px;
+  background: #d9cbb1;
+}
+
+.flap {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  z-index: 3;
+  height: 58%;
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+  background: linear-gradient(#f3ebdd, #e5d8c2);
+  backface-visibility: hidden;
+}
+
+.letter {
+  position: absolute;
+  left: 7%;
+  right: 7%;
+  top: 6%;
+  bottom: 8%;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  padding: 12px;
+  border-radius: 4px;
+  background: #fffdf8;
+  font-family: var(--script);
+  font-size: 30px;
+  text-align: center;
+  color: var(--ink);
+}
+
+.seal {
+  position: absolute;
+  z-index: 4;
+  left: 50%;
+  top: 58%;
+  width: 72px;
+  height: 72px;
+  margin: -36px 0 0 -36px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #b9463d, #7e1f19 70%);
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.35), inset 0 0 0 4px rgba(255, 255, 255, 0.08);
+  font-family: var(--serif);
+  font-size: 22px;
+  letter-spacing: -1px;
+  color: #f3d9c7;
+  cursor: pointer;
+}
+
+.seal:focus-visible {
+  outline: 2px solid var(--gold-light);
+  outline-offset: 4px;
+}
+
+.envelopeHint {
+  margin: 0;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: var(--gold-light);
+}
+
+/* ------------------------------------------------------------------ Moderno crossing bands */
+
+.bands {
+  position: relative;
+  height: 130px;
+  overflow: hidden;
+  background: var(--paper);
+}
+
+.bandRed,
+.bandBlack {
+  position: absolute;
+  left: -10%;
+  right: -10%;
+  padding: 10px 0;
+  font-family: var(--font-anton), Impact, sans-serif;
+  font-size: 26px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.bandRed {
+  top: 22px;
+  transform: rotate(-4deg);
+  background: var(--gold);
+  color: #fff;
+}
+
+.bandBlack {
+  top: 62px;
+  transform: rotate(3deg);
+  background: var(--ink);
+  color: var(--paper);
+}
+
+/* ------------------------------------------------------------------ Editorial ticker */
+
+.ticker {
+  margin: 0 -28px;
+  padding: 8px 0;
+  border-top: 1px solid var(--ink);
+  border-bottom: 1px solid var(--ink);
+  font-family: var(--font-playfair), Georgia, serif;
+  font-style: italic;
+  font-size: 15px;
+  color: var(--gold-text);
+}

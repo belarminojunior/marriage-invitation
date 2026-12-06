@@ -2,7 +2,7 @@
 
 import { refresh, revalidatePath } from "next/cache";
 import { getStore } from "@wedding/core/data/store";
-import { SCHEDULE_ICONS, isValidDate, type EventSettings, type ScheduleItem } from "@wedding/core/event";
+import { isScheduleIcon, isValidDate, type EventSettings, type ScheduleItem } from "@wedding/core/event";
 import { isTemplateId } from "@wedding/core/templates";
 import { requireHost } from "@wedding/core/host-auth";
 
@@ -43,7 +43,6 @@ function cleanPatch(input: Partial<EventSettings>): Partial<EventSettings> {
   set("venueShortAddress", text(input.venueShortAddress, 160));
   set("venueAddress", text(input.venueAddress, 300));
   set("mapQuery", text(input.mapQuery, 300));
-  set("parkingNote", text(input.parkingNote, 400));
   set("galleryQuote", text(input.galleryQuote, 400));
   if (typeof input.giftsEnabled === "boolean") set("giftsEnabled", input.giftsEnabled);
 
@@ -51,7 +50,7 @@ function cleanPatch(input: Partial<EventSettings>): Partial<EventSettings> {
     set(
       "schedule",
       input.schedule
-        .filter((s): s is ScheduleItem => !!s && SCHEDULE_ICONS.includes(s.icon) && typeof s.label === "string")
+        .filter((s): s is ScheduleItem => !!s && isScheduleIcon(s.icon) && typeof s.label === "string")
         .map((s) => ({ icon: s.icon, label: s.label.trim().slice(0, 60), time: String(s.time ?? "").trim().slice(0, 10) }))
         .filter((s) => s.label)
         .slice(0, 12),

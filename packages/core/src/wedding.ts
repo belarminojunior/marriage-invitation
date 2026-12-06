@@ -47,7 +47,6 @@ export const wedding = {
     address: "[Endereço], Matola-Mozal, Maputo",
     /** Used for the embedded map and the directions links. */
     mapQuery: "Reus Wedding Venue, Matola, Mozambique",
-    parkingNote: "Estacionamento gratuito no local. Os portões abrem às 14:00.",
   },
 
   gallery: {

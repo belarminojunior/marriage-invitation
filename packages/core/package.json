@@ -8,6 +8,7 @@
     "./wedding-date": "./src/wedding-date.ts",
     "./event": "./src/event.ts",
     "./templates": "./src/templates.ts",
+    "./schedule-icons": "./src/schedule-icons.tsx",
     "./site": "./src/site.ts",
     "./host-auth": "./src/host-auth.ts",
     "./env": "./src/env.ts",

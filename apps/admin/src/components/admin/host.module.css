@@ -603,20 +603,24 @@ a.syncBadge:hover {
   align-items: stretch;
   height: 60px;
   padding-bottom: env(safe-area-inset-bottom);
+  overflow-x: auto;
+  scrollbar-width: none;
 }
 
 .tab {
-  flex: 1;
+  flex: 1 0 auto;
+  padding: 0 8px;
   display: flex;
   align-items: center;
   justify-content: center;
   color: var(--line-strong);
   text-decoration: none;
-  font-size: 11px;
+  font-size: 10px;
   font-weight: 600;
-  letter-spacing: 1.5px;
+  letter-spacing: 1px;
   text-transform: uppercase;
   border-top: 3px solid transparent;
+  white-space: nowrap;
 }
 
 .tab:hover {
@@ -631,7 +635,7 @@ a.syncBadge:hover {
 .logout {
   border: 0;
   background: transparent;
-  padding: 0 16px;
+  padding: 0 12px;
   color: var(--text-subtle);
   font-size: 11px;
   font-weight: 600;

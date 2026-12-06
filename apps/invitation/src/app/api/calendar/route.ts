@@ -33,7 +33,9 @@ export async function GET() {
   return new Response(ics, {
     headers: {
       "Content-Type": "text/calendar; charset=utf-8",
-      "Content-Disposition": 'attachment; filename="casamento.ics"',
+      // Inline: iOS Safari shows the "Add to Calendar" sheet instead of saving a file.
+      "Content-Disposition": 'inline; filename="casamento.ics"',
+      "Cache-Control": "no-store",
     },
   });
 }
