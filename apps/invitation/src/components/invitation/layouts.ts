@@ -3,7 +3,7 @@ import { isTemplateId, type TemplateId } from "@wedding/core/templates";
 
 /**
  * How each template arranges the invitation. Covers, programme and date have different layouts,
- * the sections come in a different order, and the colours and fonts are swapped with CSS variables
+ * the photos and the motion change too, and the colours and fonts are swapped with CSS variables
  * that every section already uses.
  */
 export type SectionKey = "date" | "program" | "venue" | "rsvp" | "gallery" | "gifts";
@@ -19,7 +19,6 @@ export interface Layout {
   date: DateVariant;
   gallery: GalleryVariant;
   reveal: RevealVariant;
-  order: SectionKey[];
   theme: CSSProperties;
 }
 
@@ -32,7 +31,6 @@ export const LAYOUTS: Record<TemplateId, Layout> = {
     date: "calendar",
     gallery: "mosaic",
     reveal: "rise",
-    order: ["date", "program", "venue", "rsvp", "gallery", "gifts"],
     theme: vars({}),
   },
   editorial: {
@@ -41,7 +39,6 @@ export const LAYOUTS: Record<TemplateId, Layout> = {
     date: "bigdate",
     gallery: "spread",
     reveal: "wipe",
-    order: ["program", "gallery", "date", "venue", "rsvp", "gifts"],
     theme: vars({
       "--paper": "#f6f1e9",
       "--paper-light": "#fbf8f3",
@@ -67,7 +64,6 @@ export const LAYOUTS: Record<TemplateId, Layout> = {
     date: "bigdate",
     gallery: "stories",
     reveal: "fade",
-    order: ["date", "venue", "program", "rsvp", "gallery", "gifts"],
     theme: vars({
       "--paper": "#ffffff",
       "--paper-light": "#ffffff",
@@ -98,7 +94,6 @@ export const LAYOUTS: Record<TemplateId, Layout> = {
     date: "calendar",
     gallery: "polaroids",
     reveal: "float",
-    order: ["program", "date", "gallery", "venue", "rsvp", "gifts"],
     theme: vars({
       "--paper": "#eef0e6",
       "--paper-light": "#f6f7f0",
@@ -122,7 +117,6 @@ export const LAYOUTS: Record<TemplateId, Layout> = {
     date: "bigdate",
     gallery: "filmstrip",
     reveal: "slide",
-    order: ["venue", "program", "date", "rsvp", "gallery", "gifts"],
     theme: vars({
       "--paper": "#ebe8e1",
       "--paper-light": "#f4f2ed",
@@ -143,6 +137,13 @@ export const LAYOUTS: Record<TemplateId, Layout> = {
     }),
   },
 };
+
+/**
+ * One story for every template, so the invitation always reads in the same order:
+ * the date to save, the invitation and the programme, the couple's photos, the RSVP,
+ * the gift list, and the location last (with the countdown and directions).
+ */
+export const SECTION_ORDER: SectionKey[] = ["date", "program", "gallery", "rsvp", "gifts", "venue"];
 
 export function layoutFor(template: string): Layout {
   return LAYOUTS[isTemplateId(template) ? template : "classico"];

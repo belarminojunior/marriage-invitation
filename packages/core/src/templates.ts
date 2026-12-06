@@ -20,31 +20,31 @@ export const TEMPLATES: TemplateInfo[] = [
   {
     id: "classico",
     name: "Clássico",
-    description: "Foto do casal em ecrã inteiro, letra cursiva e dourado. Calendário do mês e linha do tempo.",
+    description: "Abre com um envelope selado. Foto em ecrã inteiro, letra cursiva e dourado, calendário do mês.",
     swatches: { background: "#efece7", text: "#1e1c1a", accent: "#c9a56a", cover: "#1b1a18" },
   },
   {
     id: "editorial",
     name: "Editorial",
-    description: "Como uma revista: nomes em letra grande, foto emoldurada, programa numerado e capítulos.",
+    description: "Como uma revista: nomes em letra grande, foto emoldurada, programa numerado e fotos em destaque.",
     swatches: { background: "#f6f1e9", text: "#1a1714", accent: "#9c4a2f", cover: "#f6f1e9" },
   },
   {
     id: "minimalista",
     name: "Minimalista",
-    description: "Branco, preto e muito espaço. Só tipografia na capa, data em números grandes, lista simples.",
+    description: "Branco, preto e muito espaço. Só tipografia na capa, data em números grandes, fotos uma a uma.",
     swatches: { background: "#ffffff", text: "#111111", accent: "#111111", cover: "#ffffff" },
   },
   {
     id: "jardim",
     name: "Jardim",
-    description: "Verde-salva e creme, foto em arco com folhagem, programa em cartões e cantos arredondados.",
+    description: "Verde-salva e creme, foto em arco com folhagem e pétalas a cair, programa em cartões e polaroids.",
     swatches: { background: "#eef0e6", text: "#2c3a2c", accent: "#7d8f55", cover: "#dfe5d3" },
   },
   {
     id: "moderno",
     name: "Moderno",
-    description: "Cartaz a preto com nomes em maiúsculas gigantes. Começa pela contagem decrescente e pelo local.",
+    description: "Cartaz a preto com nomes em maiúsculas gigantes, faixas de texto em movimento e fotos em rolo de filme.",
     swatches: { background: "#ebe8e1", text: "#0f0f0f", accent: "#a3241a", cover: "#0f0f0f" },
   },
 ];

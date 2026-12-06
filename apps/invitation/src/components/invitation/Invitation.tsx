@@ -5,7 +5,7 @@ import { BigDateSection } from "./BigDateSection";
 import { CoverSection } from "./CoverSection";
 import { GallerySection } from "./GallerySection";
 import { GiftsSection } from "./GiftsSection";
-import { layoutFor, type SectionKey } from "./layouts";
+import { SECTION_ORDER, layoutFor, type SectionKey } from "./layouts";
 import { Marquee, MotionRoot, Reveal } from "./Motion";
 import m from "./motion.module.css";
 import { ProgramSection } from "./ProgramSection";
@@ -20,7 +20,7 @@ interface InvitationProps {
   gifts: GuestGift[];
 }
 
-/** The guest-facing invitation. The chosen template decides the cover, the layouts and the section order. */
+/** The guest-facing invitation. The chosen template decides the cover and the layouts; the order is the same for all. */
 export function Invitation({ event, invite, gifts }: InvitationProps) {
   const layout = layoutFor(event.template);
 
@@ -50,7 +50,7 @@ export function Invitation({ event, invite, gifts }: InvitationProps) {
             <Marquee className={m.bandBlack} text={`${event.venueName} ✦ ${event.city} ✦`} reverse />
           </div>
         )}
-        {layout.order.map((key) =>
+        {SECTION_ORDER.map((key) =>
           sections[key] ? (
             <Reveal key={key} variant={layout.reveal}>
               {sections[key]}

@@ -15,7 +15,7 @@ interface GalleryProps {
 
 const alt = (i: number) => `Foto ${i + 1} da sessão pré-casamento`;
 
-/** 6 · Pre-wedding photos. Each template shows them its own way; all but "stories" open a lightbox. */
+/** Pre-wedding photos. Each template shows them its own way, and every one of them moves on its own. */
 export function GallerySection({ photos, quote, variant }: GalleryProps) {
   const [index, setIndex] = useState(-1);
   if (photos.length === 0) return null;
@@ -45,78 +45,102 @@ export function GallerySection({ photos, quote, variant }: GalleryProps) {
 
 type OpenFn = (i: number) => void;
 
-/** Clássico: a five-tile mosaic with "+N" on the last tile. */
-function Mosaic({ photos, open }: { photos: string[]; open: OpenFn }) {
-  const extra = photos.length - 4;
-  return (
-    <div className={styles.galleryGrid}>
-      {photos.slice(0, 5).map((src, i) => {
-        const isMore = i === 4 && extra > 1;
-        return (
-          <button
-            key={src}
-            type="button"
-            className={`${styles.tile} ${i === 0 ? styles.tileTall : ""}`}
-            onClick={() => open(i)}
-            aria-label={isMore ? `Abrir foto ${i + 1} e ver todas` : `Abrir foto ${i + 1}`}
-          >
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={src} alt={alt(i)} loading="lazy" />
-            {isMore && (
-              <span className={styles.tileMoreOverlay}>
-                <span className={styles.tileMoreCount}>+{extra}</span>
-                <span className={styles.tileMoreLabel}>Ver todas</span>
-              </span>
-            )}
-          </button>
-        );
-      })}
-    </div>
-  );
+/** Advances an index on its own every `ms`, unless paused or the visitor prefers reduced motion. */
+function useAutoplay(count: number, ms: number, paused = false) {
+  const [i, setI] = useState(0);
+  const reduce = useReducedMotion();
+  const running = count > 1 && !paused && !reduce;
+  useEffect(() => {
+    if (!running) return;
+    const timer = setTimeout(() => setI((n) => (n + 1) % count), ms);
+    return () => clearTimeout(timer);
+  }, [i, running, count, ms]);
+  return [i, setI, running] as const;
 }
 
-/** Editorial: a magazine spread — one hero photo, then a staggered two-column layout with "Fig." captions. */
-const wipe = {
-  hidden: { clipPath: "inset(0 0 100% 0)" },
-  shown: { clipPath: "inset(0 0 0% 0)", transition: { duration: 0.9, ease: [0.65, 0, 0.35, 1] as const } },
-};
+/** Clássico: a five-tile mosaic whose tiles cross-fade to the next photos, one tile at a time. */
+function Mosaic({ photos, open }: { photos: string[]; open: OpenFn }) {
+  const tiles = Math.min(5, photos.length);
+  const [step] = useAutoplay(photos.length > 1 ? Number.MAX_SAFE_INTEGER : 1, 2600);
+  // With more photos than tiles, each step swaps one tile (in turn) for the next unseen photo;
+  // with five or fewer, all tiles move along by one.
+  const shown = Array.from({ length: tiles }, (_, t) => {
+    if (photos.length <= tiles) return (t + step) % photos.length;
+    const changes = Math.floor((step - t - 1 + tiles) / tiles);
+    return (t + changes * tiles) % photos.length;
+  });
 
-function Spread({ photos, open }: { photos: string[]; open: OpenFn }) {
-  // The trigger sits on the container: a fully clipped photo never counts as "in view" by itself.
   return (
-    <div className={g.spread}>
-      {photos.map((src, i) => (
-        <motion.figure
-          key={src}
-          className={`${g.spreadItem} ${i === 0 ? g.spreadHero : i % 2 ? g.spreadLeft : g.spreadRight}`}
-          initial="hidden"
-          whileInView="shown"
-          viewport={{ once: true, amount: 0 }}
+    <div className={styles.galleryGrid}>
+      {shown.map((photo, t) => (
+        <button
+          key={t}
+          type="button"
+          className={`${styles.tile} ${t === 0 ? styles.tileTall : ""} ${g.tileFade}`}
+          onClick={() => open(photo)}
+          aria-label={`Abrir foto ${photo + 1}`}
         >
-          <motion.div variants={wipe}>
-            <button type="button" onClick={() => open(i)} aria-label={`Abrir foto ${i + 1}`}>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={src} alt={alt(i)} loading="lazy" />
-            </button>
-          </motion.div>
-          <figcaption>Fig. {String(i + 1).padStart(2, "0")}</figcaption>
-        </motion.figure>
+          <AnimatePresence initial={false}>
+            <motion.img
+              key={photos[photo]}
+              src={photos[photo]}
+              alt={alt(photo)}
+              initial={{ opacity: 0, scale: 1.08 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 1.2, ease: "easeOut" }}
+            />
+          </AnimatePresence>
+        </button>
       ))}
     </div>
   );
 }
 
-/** Minimalista: one photo at a time, like stories, with thin progress bars. Tap the sides to move. */
-function Stories({ photos }: { photos: string[] }) {
-  const [i, setI] = useState(0);
-  const reduce = useReducedMotion();
-  const [paused, setPaused] = useState(false);
+/** Editorial: a magazine feature — the hero photo turns like a page, with a numbered contact sheet below. */
+function Spread({ photos, open }: { photos: string[]; open: OpenFn }) {
+  const [i, setI] = useAutoplay(photos.length, 4000);
+  return (
+    <div className={g.feature}>
+      <button type="button" className={g.featureHero} onClick={() => open(i)} aria-label={`Abrir foto ${i + 1}`}>
+        <AnimatePresence initial={false}>
+          <motion.img
+            key={photos[i]}
+            src={photos[i]}
+            alt={alt(i)}
+            initial={{ clipPath: "inset(0 100% 0 0)" }}
+            animate={{ clipPath: "inset(0 0% 0 0)" }}
+            exit={{ opacity: 0.999 }}
+            transition={{ duration: 1, ease: [0.65, 0, 0.35, 1] }}
+          />
+        </AnimatePresence>
+        <span className={g.featureCaption}>
+          Fig. {String(i + 1).padStart(2, "0")} <span>/ {String(photos.length).padStart(2, "0")}</span>
+        </span>
+      </button>
+      <div className={g.contactSheet}>
+        {photos.map((src, n) => (
+          <button
+            key={src}
+            type="button"
+            className={g.contact}
+            aria-current={n === i}
+            onClick={() => setI(n)}
+            aria-label={`Mostrar foto ${n + 1}`}
+          >
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={src} alt="" loading="lazy" />
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
 
-  useEffect(() => {
-    if (paused || reduce) return;
-    const timer = setTimeout(() => setI((n) => (n + 1) % photos.length), 4500);
-    return () => clearTimeout(timer);
-  }, [i, paused, reduce, photos.length]);
+/** Minimalista: one photo at a time, like stories, with thin progress bars. */
+function Stories({ photos }: { photos: string[] }) {
+  const [paused, setPaused] = useState(false);
+  const [i, setI, running] = useAutoplay(photos.length, 4500, paused);
 
   return (
     <div className={g.stories} onPointerEnter={() => setPaused(true)} onPointerLeave={() => setPaused(false)}>
@@ -125,8 +149,8 @@ function Stories({ photos }: { photos: string[] }) {
           <span key={n} className={g.storyBar}>
             <span
               key={n === i ? `on-${i}` : n}
-              className={`${g.storyFill} ${n === i && !paused && !reduce ? g.storyFillActive : ""}`}
-              style={{ width: n < i || (n === i && (paused || reduce)) ? "100%" : undefined }}
+              className={`${g.storyFill} ${n === i && running ? g.storyFillActive : ""}`}
+              style={{ width: n < i || (n === i && !running) ? "100%" : undefined }}
             />
           </span>
         ))}
@@ -152,57 +176,73 @@ function Stories({ photos }: { photos: string[] }) {
   );
 }
 
-/** Jardim: polaroids scattered on the table. Guests can drag them around; a tap opens the photo. */
+/** Jardim: a pile of polaroids. Every few seconds the top one is tossed aside and slides to the back. */
+const TILTS = [-6, 4, -2, 7, -8, 3, -4, 6, -1];
+
 function Polaroids({ photos, open }: { photos: string[]; open: OpenFn }) {
-  const area = useRef<HTMLDivElement>(null);
-  const dragging = useRef(false);
-  const shown = photos.slice(0, 9);
+  const [top] = useAutoplay(photos.length, 3200);
+  const visible = Math.min(4, photos.length);
+  const pile = Array.from({ length: visible }, (_, d) => (top + d) % photos.length);
+
   return (
-    <>
-      <div className={g.polaroids} ref={area}>
-        {shown.map((src, i) => {
-          const rotate = [-7, 5, -3, 8, -6, 3, -9, 6, -2][i % 9];
-          return (
+    <div className={g.pile}>
+      <AnimatePresence initial={false}>
+        {pile
+          .map((photo, depth) => (
             <motion.button
-              key={src}
+              key={`${photo}`}
               type="button"
               className={g.polaroid}
-              style={{ rotate, zIndex: i }}
-              drag
-              dragConstraints={area}
-              dragElastic={0.2}
-              whileDrag={{ scale: 1.06, rotate: 0, zIndex: 50 }}
-              initial={{ opacity: 0, y: 40, rotate: rotate * 2 }}
-              whileInView={{ opacity: 1, y: 0, rotate }}
-              viewport={{ once: true }}
-              transition={{ delay: i * 0.08, type: "spring", stiffness: 120, damping: 14 }}
-              onDragStart={() => (dragging.current = true)}
-              onDragEnd={() => setTimeout(() => (dragging.current = false), 50)}
-              onClick={() => !dragging.current && open(i)}
-              aria-label={`Abrir foto ${i + 1}`}
+              style={{ zIndex: visible - depth }}
+              initial={{ opacity: 0, scale: 0.9, rotate: TILTS[photo % TILTS.length] }}
+              animate={{
+                opacity: 1,
+                scale: 1 - depth * 0.04,
+                y: depth * 10,
+                x: depth % 2 ? 8 : -8,
+                rotate: TILTS[photo % TILTS.length],
+              }}
+              exit={{ x: "120%", y: -30, rotate: 25, opacity: 0, transition: { duration: 0.7, ease: "easeIn" } }}
+              transition={{ type: "spring", stiffness: 140, damping: 18 }}
+              onClick={() => open(photo)}
+              aria-label={`Abrir foto ${photo + 1}`}
+              tabIndex={depth === 0 ? 0 : -1}
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={src} alt={alt(i)} loading="lazy" draggable={false} />
+              <img src={photos[photo]} alt={alt(photo)} draggable={false} />
             </motion.button>
-          );
-        })}
-      </div>
-      <p className={g.hint}>Arraste as fotos · toque para ver</p>
-    </>
+          ))
+          .reverse()}
+      </AnimatePresence>
+    </div>
   );
 }
 
-/** Moderno: a horizontal film strip that snaps photo by photo; black and white until it is in focus. */
+/** Moderno: a film strip that rolls by on its own; frames turn to colour when touched. */
 function Filmstrip({ photos, open }: { photos: string[]; open: OpenFn }) {
+  const loop = [...photos, ...photos];
   return (
-    <div className={g.filmstrip} tabIndex={0} aria-label="Fotos (deslize para o lado)">
-      {photos.map((src, i) => (
-        <button key={src} type="button" className={g.frame} onClick={() => open(i)} aria-label={`Abrir foto ${i + 1}`}>
-          <span className={g.frameNumber}>{String(i + 1).padStart(2, "0")}</span>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={src} alt={alt(i)} loading="lazy" />
-        </button>
-      ))}
+    <div className={g.filmstrip}>
+      <div className={g.filmTrack} style={{ animationDuration: `${Math.max(16, photos.length * 5)}s` }}>
+        {loop.map((src, n) => {
+          const i = n % photos.length;
+          return (
+            <button
+              key={n}
+              type="button"
+              className={g.frame}
+              onClick={() => open(i)}
+              aria-label={`Abrir foto ${i + 1}`}
+              tabIndex={n < photos.length ? 0 : -1}
+              aria-hidden={n >= photos.length}
+            >
+              <span className={g.frameNumber}>{String(i + 1).padStart(2, "0")}</span>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={src} alt={alt(i)} loading="lazy" />
+            </button>
+          );
+        })}
+      </div>
     </div>
   );
 }

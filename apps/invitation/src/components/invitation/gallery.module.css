@@ -12,56 +12,92 @@
   color: var(--bronze);
 }
 
-/* ------------------------------------------------------------------ Editorial: spread */
+/* ------------------------------------------------------------------ Clássico: cross-fading tiles */
 
-.spread {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 22px 14px;
+.tileFade {
+  position: relative;
+  overflow: hidden;
 }
 
-.spreadItem {
-  margin: 0;
+.tileFade img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* ------------------------------------------------------------------ Editorial: feature + contact sheet */
+
+.feature {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 10px;
 }
 
-.spreadItem button {
-  padding: 0;
-  border: 0;
-  background: none;
-  display: block;
-}
-
-.spreadItem img {
+.featureHero {
+  position: relative;
   width: 100%;
-  aspect-ratio: 3 / 4;
-  object-fit: cover;
-  display: block;
+  aspect-ratio: 4 / 5;
+  padding: 0;
+  border: 1px solid var(--ink);
+  outline: 8px solid var(--paper-light);
+  outline-offset: -9px;
+  overflow: hidden;
+  background: var(--paper-muted);
 }
 
-.spreadItem figcaption {
+.featureHero img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.featureCaption {
+  position: absolute;
+  z-index: 2;
+  left: 14px;
+  bottom: 12px;
+  padding: 4px 10px;
+  background: var(--paper);
   font-family: var(--serif);
   font-style: italic;
-  font-size: 13px;
+  font-size: 15px;
+  color: var(--ink);
+}
+
+.featureCaption span {
   color: var(--gold-text);
 }
 
-.spreadHero {
-  grid-column: 1 / -1;
+.contactSheet {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 6px;
 }
 
-.spreadHero img {
-  aspect-ratio: 4 / 3;
+.contact {
+  aspect-ratio: 1;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  opacity: 0.45;
+  transition: opacity 0.3s;
 }
 
-.spreadHero figcaption {
-  text-align: right;
+.contact[aria-current="true"] {
+  opacity: 1;
+  outline: 2px solid var(--gold-text);
+  outline-offset: 2px;
 }
 
-.spreadRight {
-  margin-top: 48px;
+.contact img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
 }
 
 /* ------------------------------------------------------------------ Minimalista: stories */
@@ -142,29 +178,22 @@
   text-shadow: 0 1px 4px rgba(0, 0, 0, 0.5);
 }
 
-/* ------------------------------------------------------------------ Jardim: polaroids */
+/* ------------------------------------------------------------------ Jardim: tossed polaroid pile */
 
-.polaroids {
+.pile {
   position: relative;
+  height: 380px;
   display: grid;
-  align-items: start;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 6px;
-  padding: 8px 4px;
+  place-items: center;
 }
 
 .polaroid {
-  position: relative;
-  padding: 7px 7px 26px;
+  position: absolute;
+  width: min(260px, 70vw);
+  padding: 10px 10px 40px;
   border: 0;
   background: #fffdf8;
-  box-shadow: 0 6px 18px rgba(44, 58, 44, 0.22);
-  cursor: grab;
-  touch-action: none;
-}
-
-.polaroid:active {
-  cursor: grabbing;
+  box-shadow: 0 10px 26px rgba(44, 58, 44, 0.25);
 }
 
 .polaroid img {
@@ -175,34 +204,46 @@
   pointer-events: none;
 }
 
-.polaroid:nth-child(3n + 2) {
-  margin-top: 26px;
-}
-
-/* ------------------------------------------------------------------ Moderno: film strip */
+/* ------------------------------------------------------------------ Moderno: rolling film strip */
 
 .filmstrip {
   margin: 0 -28px;
-  padding: 0 28px 12px;
-  display: flex;
-  gap: 12px;
-  overflow-x: auto;
-  scroll-snap-type: x mandatory;
-  scrollbar-width: none;
+  overflow: hidden;
+  background: #0f0f0f;
+  padding: 14px 0;
+  border-top: 6px dashed #2a2a2a;
+  border-bottom: 6px dashed #2a2a2a;
 }
 
-.filmstrip::-webkit-scrollbar {
-  display: none;
+.filmTrack {
+  display: flex;
+  gap: 12px;
+  width: max-content;
+  animation: roll linear infinite;
+}
+
+.filmstrip:hover .filmTrack,
+.filmstrip:focus-within .filmTrack {
+  animation-play-state: paused;
+}
+
+@keyframes roll {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .filmstrip { overflow-x: auto; }
+  .filmTrack { animation: none; }
 }
 
 .frame {
   position: relative;
   flex: none;
-  width: 78%;
+  width: 220px;
   padding: 0;
   border: 0;
   background: #0f0f0f;
-  scroll-snap-align: center;
 }
 
 .frame img {
@@ -217,19 +258,6 @@
 .frame:hover img,
 .frame:focus-visible img {
   filter: grayscale(0);
-}
-
-@supports (animation-timeline: view(inline)) {
-  .frame img {
-    animation: develop linear both;
-    animation-timeline: view(inline);
-  }
-}
-
-@keyframes develop {
-  0% { filter: grayscale(1); }
-  40%, 60% { filter: grayscale(0); }
-  100% { filter: grayscale(1); }
 }
 
 .frameNumber {
