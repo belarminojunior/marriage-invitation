@@ -1,0 +1,374 @@
+/* Covers for the templates other than "Clássico" (which uses invitation.module.css). */
+
+.photoFallbackLight,
+.photoFallbackGarden,
+.photoFallbackDark {
+  display: grid;
+  place-items: center;
+}
+
+.photoFallbackLight {
+  background: repeating-linear-gradient(135deg, #e7dfd3 0 12px, #e1d8cb 12px 24px);
+  color: #8a7f70;
+}
+
+.photoFallbackGarden {
+  background: repeating-linear-gradient(135deg, #d5dcc6 0 12px, #cdd5bc 12px 24px);
+  color: #6b7a55;
+}
+
+.photoFallbackDark {
+  background: repeating-linear-gradient(135deg, #222 0 14px, #1b1b1b 14px 28px);
+  color: #666;
+}
+
+/* ------------------------------------------------------------------ floating music button */
+
+.floatingPlayer {
+  position: fixed;
+  right: 18px;
+  bottom: 18px;
+  z-index: 30;
+  width: 52px;
+  height: 52px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  background: var(--ink);
+  color: var(--gold-light);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+}
+
+.floatingPlaying {
+  animation: pulse 1.8s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(0, 0, 0, 0.25); }
+  50% { box-shadow: 0 0 0 10px rgba(0, 0, 0, 0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .floatingPlaying { animation: none; }
+}
+
+/* ------------------------------------------------------------------ Editorial */
+
+.editorial {
+  min-height: 100svh;
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.editorialInner {
+  max-width: var(--column);
+  margin: 0 auto;
+  padding: 28px 28px 36px;
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+.editorialMast {
+  margin: 0;
+  padding-bottom: 10px;
+  display: flex;
+  justify-content: space-between;
+  border-bottom: 2px solid var(--ink);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 4px;
+  text-transform: uppercase;
+}
+
+.editorialNames {
+  margin: 8px 0 0;
+  display: flex;
+  flex-direction: column;
+  font-family: var(--font-playfair), Georgia, serif;
+  font-weight: 700;
+  font-size: clamp(56px, 17vw, 84px);
+  line-height: 0.92;
+  letter-spacing: -2px;
+}
+
+.editorialAmp {
+  font-style: italic;
+  font-weight: 400;
+  font-size: 0.6em;
+  color: var(--gold-text);
+  padding-left: 12%;
+}
+
+.editorialFigure {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.editorialPhoto {
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+  border: 1px solid var(--ink);
+  padding: 8px;
+  background: var(--paper-light);
+}
+
+.editorialFigure figcaption {
+  font-family: var(--font-playfair), Georgia, serif;
+  font-style: italic;
+  font-size: 18px;
+  text-align: right;
+  color: var(--gold-text);
+}
+
+.editorialOpen {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  border-bottom: 1px solid var(--ink);
+  background: transparent;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+}
+
+/* ------------------------------------------------------------------ Minimalista */
+
+.minimal {
+  position: relative;
+  min-height: 100svh;
+  padding: 40px 28px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 40px;
+  background: #fff;
+  color: #111;
+  text-align: center;
+}
+
+.minimalKicker {
+  margin: 0;
+  font-family: var(--font-jost), system-ui, sans-serif;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 8px;
+  text-transform: uppercase;
+  color: #555;
+}
+
+.minimalNames {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 22px;
+  font-family: var(--font-jost), system-ui, sans-serif;
+  font-weight: 300;
+  font-size: clamp(34px, 11vw, 52px);
+  line-height: 1;
+  letter-spacing: 10px;
+  text-transform: uppercase;
+}
+
+.minimalRule {
+  width: 56px;
+  height: 1px;
+  background: #111;
+}
+
+.minimalOpen {
+  min-width: 140px;
+  min-height: 44px;
+  border: 1px solid #111;
+  background: transparent;
+  font-family: var(--font-jost), system-ui, sans-serif;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 6px;
+  text-transform: uppercase;
+}
+
+.minimalOpen:hover {
+  background: #111;
+  color: #fff;
+}
+
+/* ------------------------------------------------------------------ Jardim */
+
+.garden {
+  position: relative;
+  min-height: 100svh;
+  padding: 48px 24px 40px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  background:
+    radial-gradient(circle at 50% 30%, rgba(255, 255, 255, 0.55) 0, rgba(255, 255, 255, 0) 260px),
+    var(--paper-muted);
+  color: var(--ink);
+  text-align: center;
+}
+
+.gardenArchWrap {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.gardenArch {
+  width: min(260px, 66vw);
+  aspect-ratio: 3 / 4;
+  object-fit: cover;
+  border-radius: 999px 999px 18px 18px;
+  border: 6px solid var(--paper-light);
+  box-shadow: 0 10px 30px rgba(44, 58, 44, 0.18);
+}
+
+.gardenLeavesLeft,
+.gardenLeavesRight {
+  position: absolute;
+  bottom: -6px;
+  color: var(--bronze);
+}
+
+.gardenLeavesLeft {
+  left: -46px;
+  transform: rotate(-12deg);
+}
+
+.gardenLeavesRight {
+  right: -46px;
+  transform: scaleX(-1) rotate(-12deg);
+}
+
+.gardenKicker {
+  margin: 18px 0 0;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 4px;
+  text-transform: uppercase;
+  color: var(--bronze);
+}
+
+.gardenNames {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  font-family: var(--script);
+  font-weight: 400;
+  font-size: clamp(48px, 15vw, 64px);
+  line-height: 1;
+  color: var(--ink);
+}
+
+.gardenAmp {
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 0.5em;
+  color: var(--gold-text);
+}
+
+.gardenOpen {
+  margin-top: 8px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 0 26px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--gold-light);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}
+
+/* ------------------------------------------------------------------ Moderno */
+
+.modern {
+  position: relative;
+  min-height: 100svh;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 0 20px 32px;
+  background: #0f0f0f;
+  color: #f4f2ed;
+}
+
+.modernPhoto {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 62%;
+  object-fit: cover;
+  filter: grayscale(1) contrast(1.05);
+}
+
+.modernSide {
+  position: absolute;
+  top: 24px;
+  right: 14px;
+  margin: 0;
+  writing-mode: vertical-rl;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 6px;
+  text-transform: uppercase;
+  color: #f4f2ed;
+  mix-blend-mode: difference;
+}
+
+.modernNames {
+  position: relative;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  font-family: var(--font-anton), Impact, sans-serif;
+  font-weight: 400;
+  font-size: clamp(64px, 22vw, 112px);
+  line-height: 0.88;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.modernAmp {
+  color: var(--gold);
+  font-size: 0.55em;
+}
+
+.modernOpen {
+  position: relative;
+  margin-top: 20px;
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 0 22px;
+  border: 0;
+  background: var(--gold);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+}

@@ -1,8 +1,11 @@
+import { Fragment, type ReactNode } from "react";
 import type { EventSettings } from "@wedding/core/event";
-import { weddingDateDots, weddingDateLong } from "@wedding/core/wedding-date";
+import { weddingDateLong } from "@wedding/core/wedding-date";
+import { BigDateSection } from "./BigDateSection";
 import { CoverSection } from "./CoverSection";
 import { GallerySection } from "./GallerySection";
 import { GiftsSection } from "./GiftsSection";
+import { layoutFor, type SectionKey } from "./layouts";
 import { ProgramSection } from "./ProgramSection";
 import { RsvpSection } from "./RsvpSection";
 import { SaveTheDateSection } from "./SaveTheDateSection";
@@ -15,22 +18,32 @@ interface InvitationProps {
   gifts: GuestGift[];
 }
 
-/** The whole guest-facing invitation, one section per screen of the design. */
+/** The guest-facing invitation. The chosen template decides the cover, the layouts and the section order. */
 export function Invitation({ event, invite, gifts }: InvitationProps) {
-  return (
-    <main>
-      <CoverSection event={event} guestLabel={invite?.label ?? null} dateLabel={weddingDateDots(event.date)} />
-      <SaveTheDateSection event={event} />
-      <ProgramSection event={event} />
-      <VenueSection event={event} />
+  const layout = layoutFor(event.template);
+
+  const sections: Record<SectionKey, ReactNode> = {
+    date: layout.date === "calendar" ? <SaveTheDateSection event={event} /> : <BigDateSection event={event} />,
+    program: <ProgramSection event={event} variant={layout.program} />,
+    venue: <VenueSection event={event} />,
+    rsvp: (
       <RsvpSection
         invite={invite}
         weddingDayLabel={weddingDateLong(event.date)}
         deadline={event.rsvpDeadline}
         giftsEnabled={event.giftsEnabled}
       />
-      <GallerySection photos={event.galleryPhotos} quote={event.galleryQuote} />
-      {event.giftsEnabled && <GiftsSection invite={invite} gifts={gifts} />}
+    ),
+    gallery: <GallerySection photos={event.galleryPhotos} quote={event.galleryQuote} />,
+    gifts: event.giftsEnabled ? <GiftsSection invite={invite} gifts={gifts} /> : null,
+  };
+
+  return (
+    <main data-template={event.template} style={layout.theme}>
+      <CoverSection event={event} variant={layout.cover} />
+      {layout.order.map((key) => (
+        <Fragment key={key}>{sections[key]}</Fragment>
+      ))}
     </main>
   );
 }

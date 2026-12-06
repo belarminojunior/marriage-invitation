@@ -6,6 +6,7 @@ import { saveEvent } from "@/app/actions/event";
 import { ChevronLeft, ChevronRight, CloseIcon, ImageIcon, MusicIcon, PlusIcon } from "@wedding/core/icons";
 import { SCHEDULE_ICONS, SCHEDULE_ICON_LABELS, type EventSettings, type ScheduleIcon } from "@wedding/core/event";
 import { HostHeader, useToast } from "./HostChrome";
+import { TemplatePicker } from "./TemplatePicker";
 import styles from "./event.module.css";
 import host from "./host.module.css";
 
@@ -77,10 +78,13 @@ export function EventEditor({
   initial,
   uploadsEnabled,
   sheetUrl,
+  previewBase,
 }: {
   initial: EventSettings;
   uploadsEnabled: boolean;
   sheetUrl: string | null;
+  /** The invitation's address, for the template previews. */
+  previewBase: string;
 }) {
   const [event, setEvent] = useState(initial);
   const [saved, setSaved] = useState(initial);
@@ -143,6 +147,15 @@ export function EventEditor({
       <HostHeader title="Evento" stats={[]} sheetUrl={sheetUrl} />
 
       <div className={styles.page}>
+        <Section title="Modelo do convite" hint="Muda a capa, as cores, as letras e a ordem das secções. Os dados são os mesmos em todos.">
+          <TemplatePicker
+            value={event.template}
+            previewBase={previewBase}
+            disabled={pending}
+            onChange={(id) => persist({ template: id }, "Modelo escolhido")}
+          />
+        </Section>
+
         <Section title="Lista de presentes" hint="Quando está desligada, os convidados não veem a lista de presentes no convite.">
           <label className={styles.switchRow}>
             <input

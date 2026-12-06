@@ -3,6 +3,7 @@
 import { refresh, revalidatePath } from "next/cache";
 import { getStore } from "@wedding/core/data/store";
 import { SCHEDULE_ICONS, isValidDate, type EventSettings, type ScheduleItem } from "@wedding/core/event";
+import { isTemplateId } from "@wedding/core/templates";
 import { requireHost } from "@wedding/core/host-auth";
 
 const TEXT_LIMIT = 2000;
@@ -21,6 +22,7 @@ function cleanPatch(input: Partial<EventSettings>): Partial<EventSettings> {
     if (value !== undefined) patch[key] = value;
   };
 
+  if (typeof input.template === "string" && isTemplateId(input.template)) set("template", input.template);
   set("bride", text(input.bride, 60));
   set("groom", text(input.groom, 60));
   set("monogram", text(input.monogram, 4));

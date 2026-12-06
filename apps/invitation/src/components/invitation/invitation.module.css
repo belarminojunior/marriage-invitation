@@ -29,11 +29,14 @@
 .scriptTitle {
   margin: 0;
   font-family: var(--script);
-  font-weight: 400;
-  font-size: 46px;
+  font-size: calc(46px * var(--title-scale, 1));
   line-height: 1.05;
   color: var(--gold-text);
   text-align: center;
+  font-style: var(--title-style, normal);
+  font-weight: var(--title-weight, 400);
+  text-transform: var(--title-transform, none);
+  letter-spacing: var(--title-tracking, normal);
 }
 
 .pillDark {
@@ -83,8 +86,8 @@
 
 .glowTopLeft {
   background:
-    radial-gradient(circle at 0% 20%, rgba(201, 165, 106, 0.18) 0, rgba(201, 165, 106, 0) 150px),
-    radial-gradient(circle at 100% 75%, rgba(160, 152, 140, 0.16) 0, rgba(160, 152, 140, 0) 180px),
+    radial-gradient(circle at 0% 20%, var(--glow-a, rgba(201, 165, 106, 0.18)) 0, transparent 150px),
+    radial-gradient(circle at 100% 75%, var(--glow-b, rgba(160, 152, 140, 0.16)) 0, transparent 180px),
     var(--paper);
 }
 
@@ -558,10 +561,13 @@
 .programTitle {
   margin: 0;
   font-family: var(--script);
-  font-weight: 400;
-  font-size: 44px;
+  font-size: calc(44px * var(--title-scale, 1));
   line-height: 1;
   color: var(--gold-text);
+  font-style: var(--title-style, normal);
+  font-weight: var(--title-weight, 400);
+  text-transform: var(--title-transform, none);
+  letter-spacing: var(--title-tracking, normal);
 }
 
 .programIntro {
@@ -688,10 +694,13 @@
 .countdownTitle {
   margin: 0;
   font-family: var(--script);
-  font-weight: 400;
-  font-size: 42px;
+  font-size: calc(42px * var(--title-scale, 1));
   line-height: 1;
   color: var(--gold-light);
+  font-style: var(--title-style, normal);
+  font-weight: var(--title-weight, 400);
+  text-transform: var(--title-transform, none);
+  letter-spacing: var(--title-tracking, normal);
 }
 
 .countdownGrid {

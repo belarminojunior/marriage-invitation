@@ -1,4 +1,5 @@
 import { wedding } from "./wedding";
+import { DEFAULT_TEMPLATE, isTemplateId, type TemplateId } from "./templates";
 
 /**
  * Everything about the event that the couple fills in on the admin app's "Evento" screen.
@@ -15,6 +16,8 @@ export interface ScheduleItem {
 }
 
 export interface EventSettings {
+  /** Which invitation design guests see (see templates.ts). */
+  template: TemplateId;
   bride: string;
   groom: string;
   monogram: string;
@@ -58,6 +61,7 @@ export const SCHEDULE_ICON_LABELS: Record<ScheduleIcon, string> = {
 
 /** Field order and the labels shown in the "Evento" tab of the sheet. */
 export const EVENT_FIELDS: { key: keyof EventSettings; label: string }[] = [
+  { key: "template", label: "Modelo do convite" },
   { key: "bride", label: "Noiva" },
   { key: "groom", label: "Noivo" },
   { key: "monogram", label: "Monograma" },
@@ -88,6 +92,7 @@ export const EVENT_FIELDS: { key: keyof EventSettings; label: string }[] = [
 export function defaultEvent(): EventSettings {
   const [date, timeWithZone] = wedding.ceremonyStart.split("T");
   return {
+    template: DEFAULT_TEMPLATE,
     bride: wedding.bride,
     groom: wedding.groom,
     monogram: wedding.monogram,
@@ -157,6 +162,8 @@ export function eventFromTexts(texts: Partial<Record<string, string>>): EventSet
       result[key] = ["sim", "yes", "true", "1"].includes(text.trim().toLowerCase());
     } else if (key === "schedule") {
       result[key] = parseJsonArray(text, isScheduleItem) ?? fallback;
+    } else if (key === "template") {
+      result[key] = isTemplateId(text.trim()) ? text.trim() : fallback;
     } else if (key === "galleryPhotos") {
       result[key] = parseJsonArray(text, isString) ?? fallback;
     } else {

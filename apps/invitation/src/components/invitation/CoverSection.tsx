@@ -1,155 +1,195 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
-import { splitLines, type EventSettings } from "@wedding/core/event";
-import { weddingWeekday } from "@wedding/core/wedding-date";
-import { ChevronDown, ImageIcon, MusicIcon, PauseIcon, PlayIcon } from "@wedding/core/icons";
+import type { MouseEvent } from "react";
+import type { EventSettings } from "@wedding/core/event";
+import { ChevronDown, ImageIcon } from "@wedding/core/icons";
+import type { CoverVariant } from "./layouts";
+import { MusicPlayer, startMusic } from "./MusicPlayer";
 import styles from "./invitation.module.css";
+import c from "./covers.module.css";
 
 interface CoverSectionProps {
   event: EventSettings;
-  guestLabel: string | null;
-  dateLabel: string;
+  variant: CoverVariant;
 }
 
-/** 1 · Cover with the couple's photo and the floating music player. */
-export function CoverSection({ event, guestLabel, dateLabel }: CoverSectionProps) {
-  const brideParents = splitLines(event.brideParents);
-  const groomParents = splitLines(event.groomParents);
-  const hasParents = brideParents.length > 0 || groomParents.length > 0;
-  const audioRef = useRef<HTMLAudioElement>(null);
-  const [playing, setPlaying] = useState(false);
-  const [progress, setProgress] = useState(0);
+/** Scrolls to the section right after the cover and starts the song. */
+function openInvitation(e: MouseEvent<HTMLButtonElement>) {
+  startMusic();
+  e.currentTarget.closest("section")?.nextElementSibling?.scrollIntoView({ behavior: "smooth" });
+}
 
-  const play = useCallback(async () => {
-    const audio = audioRef.current;
-    if (!audio) return;
-    try {
-      await audio.play();
-    } catch {
-      // Autoplay blocked or file missing — stay paused.
-    }
-  }, []);
-
-  const toggle = () => {
-    const audio = audioRef.current;
-    if (!audio) return;
-    if (audio.paused) void play();
-    else audio.pause();
-  };
-
-  useEffect(() => {
-    const audio = audioRef.current;
-    if (!audio) return;
-    const onPlay = () => setPlaying(true);
-    const onPause = () => setPlaying(false);
-    const onTime = () => setProgress(audio.duration ? (audio.currentTime / audio.duration) * 100 : 0);
-    audio.addEventListener("play", onPlay);
-    audio.addEventListener("pause", onPause);
-    audio.addEventListener("timeupdate", onTime);
-    return () => {
-      audio.removeEventListener("play", onPlay);
-      audio.removeEventListener("pause", onPause);
-      audio.removeEventListener("timeupdate", onTime);
-    };
-  }, []);
-
-  const openInvitation = () => {
-    void play();
-    document.getElementById("save-the-date")?.scrollIntoView({ behavior: "smooth" });
-  };
-
+function Photo({ event, className, fallback }: { event: EventSettings; className: string; fallback: string }) {
+  if (event.coverPhotoUrl) {
+    // eslint-disable-next-line @next/next/no-img-element
+    return <img className={className} src={event.coverPhotoUrl} alt={`${event.bride} e ${event.groom}`} />;
+  }
   return (
-    <section className={styles.cover} aria-label="Capa do convite">
-      {event.coverPhotoUrl ? (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img className={styles.coverPhoto} src={event.coverPhotoUrl} alt={`${event.bride} e ${event.groom}`} />
-      ) : (
-        <div className={styles.coverPlaceholder}>
-          <div className={styles.coverPlaceholderLabel}>
-            <ImageIcon size={40} strokeWidth={1.4} />
-            <span>Foto do casal · ecrã inteiro</span>
-          </div>
-        </div>
-      )}
-      <div className={styles.coverShade} />
+    <div className={`${className} ${fallback}`} role="img" aria-label="Foto do casal (por carregar)">
+      <ImageIcon size={32} strokeWidth={1.4} />
+    </div>
+  );
+}
 
-      {event.songUrl && <audio ref={audioRef} src={event.songUrl} loop preload="none" />}
-      {event.songUrl && (
-      <div className={styles.player}>
-        <div className={styles.playerDisc}>
-          <MusicIcon size={18} />
-        </div>
-        <div className={styles.playerInfo}>
-          <div className={styles.playerRow}>
-            <div className={styles.playerText}>
-              <span className={styles.playerTitle}>{event.songTitle}</span>
-              <span className={styles.playerArtist}>{event.songArtist}</span>
-            </div>
-            <div className={`${styles.eq} ${playing ? styles.eqOn : ""}`} aria-hidden="true">
-              <span /><span /><span /><span />
-            </div>
-          </div>
-          <div className={styles.progressTrack}>
-            <div className={styles.progressFill} style={{ width: `${progress}%` }} />
-          </div>
-        </div>
-        <button
-          type="button"
-          className={styles.playButton}
-          onClick={toggle}
-          aria-label={playing ? "Pausar música" : "Tocar música"}
-        >
-          {playing ? <PauseIcon /> : <PlayIcon />}
-        </button>
-      </div>
-      )}
+/**
+ * 1 · Cover. Only the couple: no guest name, parents or date here (those come later in the invitation).
+ * Each template has its own cover layout.
+ */
+export function CoverSection({ event, variant }: CoverSectionProps) {
+  const player = event.songUrl ? (
+    <MusicPlayer src={event.songUrl} title={event.songTitle} artist={event.songArtist} variant={variant === "classico" ? "card" : "floating"} />
+  ) : null;
 
-      <div className={styles.coverContent}>
-        {guestLabel && <p className={styles.coverFor}>Para {guestLabel}</p>}
-        <p className={styles.coverKicker} style={guestLabel ? undefined : { marginTop: 0 }}>
-          Vamos casar-nos
-        </p>
-        <h1 className={styles.coverNames}>
-          {event.bride}
-          <br />
-          <span className={styles.coverAmp}>&amp;</span>
-          <br />
-          {event.groom}
-        </h1>
-        <div className={styles.coverMeta}>
-          <span>{weddingWeekday(event.date)}</span>
-          <span className={styles.dot} />
-          <span className={styles.coverDate}>{dateLabel}</span>
-          <span className={styles.dot} />
-          <span>{event.city}</span>
-        </div>
-        {hasParents && (
-          <div className={styles.parents}>
-            <span className={styles.parentsLabel}>Com a bênção dos pais</span>
-            <div className={styles.parentsGrid}>
-              {[brideParents, groomParents].map((names, i) => (
-                <p key={i}>
-                  {names.map((name, j) => (
-                    <span key={j}>
-                      {j > 0 && (
-                        <>
-                          <br />&amp;{" "}
-                        </>
-                      )}
-                      {name}
-                    </span>
-                  ))}
-                </p>
-              ))}
-            </div>
+  switch (variant) {
+    case "editorial":
+      return (
+        <section className={c.editorial} aria-label="Capa do convite">
+          <div className={c.editorialInner}>
+            <p className={c.editorialMast}>
+              <span>O casamento</span>
+              <span>{event.monogram}</span>
+            </p>
+            <h1 className={c.editorialNames}>
+              <span>{event.bride}</span>
+              <span className={c.editorialAmp}>&amp;</span>
+              <span>{event.groom}</span>
+            </h1>
+            <figure className={c.editorialFigure}>
+              <Photo event={event} className={c.editorialPhoto} fallback={c.photoFallbackLight} />
+              <figcaption>Vamos casar-nos</figcaption>
+            </figure>
+            <button type="button" className={c.editorialOpen} onClick={openInvitation}>
+              Abrir convite
+              <ChevronDown size={16} />
+            </button>
           </div>
-        )}
-        <button type="button" className={styles.openButton} onClick={openInvitation}>
-          Abrir convite
-          <ChevronDown size={16} strokeWidth={1.6} />
-        </button>
-      </div>
-    </section>
+          {player}
+        </section>
+      );
+
+    case "minimalista":
+      return (
+        <section className={c.minimal} aria-label="Capa do convite">
+          <p className={c.minimalKicker}>Vamos casar-nos</p>
+          <h1 className={c.minimalNames}>
+            <span>{event.bride}</span>
+            <span className={c.minimalRule} aria-hidden="true" />
+            <span className="visually-hidden">e</span>
+            <span>{event.groom}</span>
+          </h1>
+          <button type="button" className={c.minimalOpen} onClick={openInvitation}>
+            Abrir
+          </button>
+          {player}
+        </section>
+      );
+
+    case "jardim":
+      return (
+        <section className={c.garden} aria-label="Capa do convite">
+          <div className={c.gardenArchWrap}>
+            <Leaves className={c.gardenLeavesLeft} />
+            <Photo event={event} className={c.gardenArch} fallback={c.photoFallbackGarden} />
+            <Leaves className={c.gardenLeavesRight} />
+          </div>
+          <p className={c.gardenKicker}>Vamos casar-nos</p>
+          <h1 className={c.gardenNames}>
+            {event.bride}
+            <span className={c.gardenAmp}>&amp;</span>
+            {event.groom}
+          </h1>
+          <button type="button" className={c.gardenOpen} onClick={openInvitation}>
+            Abrir convite
+            <ChevronDown size={16} />
+          </button>
+          {player}
+        </section>
+      );
+
+    case "moderno":
+      return (
+        <section className={c.modern} aria-label="Capa do convite">
+          <Photo event={event} className={c.modernPhoto} fallback={c.photoFallbackDark} />
+          <p className={c.modernSide} aria-hidden="true">
+            Vamos casar-nos
+          </p>
+          <h1
+            className={c.modernNames}
+            // Shrink long names so the longest one still fits on a single line.
+            style={{ fontSize: `min(112px, ${Math.floor(180 / Math.max(5, event.bride.length, event.groom.length))}vw)` }}
+          >
+            <span>{event.bride}</span>
+            <span className={c.modernAmp}>&amp;</span>
+            <span>{event.groom}</span>
+          </h1>
+          <button type="button" className={c.modernOpen} onClick={openInvitation}>
+            Abrir convite
+            <ChevronDown size={16} />
+          </button>
+          {player}
+        </section>
+      );
+
+    default:
+      return (
+        <section className={styles.cover} aria-label="Capa do convite">
+          {event.coverPhotoUrl ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img className={styles.coverPhoto} src={event.coverPhotoUrl} alt={`${event.bride} e ${event.groom}`} />
+          ) : (
+            <div className={styles.coverPlaceholder}>
+              <div className={styles.coverPlaceholderLabel}>
+                <ImageIcon size={40} strokeWidth={1.4} />
+                <span>Foto do casal · ecrã inteiro</span>
+              </div>
+            </div>
+          )}
+          <div className={styles.coverShade} />
+          {player}
+          <div className={styles.coverContent}>
+            <p className={styles.coverKicker} style={{ marginTop: 0 }}>
+              Vamos casar-nos
+            </p>
+            <h1 className={styles.coverNames}>
+              {event.bride}
+              <br />
+              <span className={styles.coverAmp}>&amp;</span>
+              <br />
+              {event.groom}
+            </h1>
+            <button type="button" className={styles.openButton} onClick={openInvitation}>
+              Abrir convite
+              <ChevronDown size={16} strokeWidth={1.6} />
+            </button>
+          </div>
+        </section>
+      );
+  }
+}
+
+/** Simple line-drawn foliage for the "Jardim" cover. */
+function Leaves({ className }: { className: string }) {
+  return (
+    <svg className={className} width="70" height="180" viewBox="0 0 70 180" fill="none" aria-hidden="true">
+      <path d="M35 178C35 120 30 60 52 4" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
+      {[24, 52, 80, 108, 136].map((y, i) => (
+        <g key={y}>
+          <path
+            d={`M${36 + i * 1.5} ${y + 14}c-14-2-24-10-28-22 12 0 24 8 28 22z`}
+            stroke="currentColor"
+            strokeWidth="1.2"
+            fill="currentColor"
+            fillOpacity="0.12"
+          />
+          <path
+            d={`M${38 + i} ${y + 4}c10-10 22-14 30-12-4 12-16 18-30 12z`}
+            stroke="currentColor"
+            strokeWidth="1.2"
+            fill="currentColor"
+            fillOpacity="0.12"
+          />
+        </g>
+      ))}
+    </svg>
   );
 }

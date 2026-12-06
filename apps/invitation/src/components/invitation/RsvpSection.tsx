@@ -21,6 +21,7 @@ export function RsvpSection({ invite, weddingDayLabel, deadline, giftsEnabled }:
     <section id="rsvp" className={`${styles.section} ${styles.glowTopLeft}`}>
       <div className={`${styles.column} ${styles.rsvp}`}>
         <div className={styles.rsvpHeader}>
+          {invite && <p className={styles.eyebrow}>Para {invite.label}</p>}
           <h2 className={styles.scriptTitle}>Contamos consigo?</h2>
           {deadline && <p className={styles.deadline}>{deadline}</p>}
         </div>
