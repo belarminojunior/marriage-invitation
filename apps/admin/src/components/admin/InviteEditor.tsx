@@ -4,6 +4,7 @@ import { useState, useTransition } from "react";
 import { deleteInvite, saveInvite } from "@/app/actions/admin";
 import { CloseIcon, PlusIcon } from "@wedding/core/icons";
 import type { Attendance } from "@wedding/core/data/types";
+import { PHONE_ERROR, PHONE_HINT, formatPhone, normalizePhone } from "@wedding/core/phone";
 import type { HostInviteRow } from "./types";
 import styles from "./host.module.css";
 
@@ -29,7 +30,8 @@ export function InviteEditor({
   onDone: (message: string) => void;
 }) {
   const [label, setLabel] = useState(invite.label);
-  const [phone, setPhone] = useState(invite.phone);
+  const [phone, setPhone] = useState(invite.phone ? formatPhone(invite.phone) : "");
+  const phoneOk = normalizePhone(phone) !== null;
   const [people, setPeople] = useState<Person[]>(
     invite.people.map((name, i) => ({ name, attendance: invite.attendance[i] ?? "" })),
   );
@@ -42,6 +44,7 @@ export function InviteEditor({
   const onSave = () =>
     startTransition(async () => {
       const kept = people.filter((p) => p.name.trim());
+      if (!phoneOk) return setError(PHONE_ERROR);
       try {
         const result = await saveInvite(invite.id, {
           label,
@@ -79,17 +82,22 @@ export function InviteEditor({
         </label>
 
         <label className={styles.sheetLabel}>
-          WhatsApp
+          WhatsApp *
           <input
             className={styles.sheetInput}
             style={{ fontFamily: "var(--sans)", fontSize: 16 }}
             type="tel"
             inputMode="tel"
-            placeholder="+258 84 000 0000"
+            placeholder="84 123 4567"
+            required
+            aria-invalid={!phoneOk}
             value={phone}
             maxLength={20}
             onChange={(e) => setPhone(e.target.value)}
           />
+          <span className={styles.fieldHint} style={{ letterSpacing: 0, textTransform: "none", fontWeight: 400 }}>
+            {phoneOk ? PHONE_HINT : PHONE_ERROR}
+          </span>
         </label>
 
         <span className={styles.sheetHeading}>Pessoas e respostas</span>

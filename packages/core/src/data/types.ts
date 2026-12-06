@@ -37,6 +37,14 @@ export interface SeatingTable {
   capacity: number;
 }
 
+export interface NewInvite {
+  names: string[];
+  /** WhatsApp number in international form (see phone.ts). */
+  phone: string;
+  label?: string;
+  tableNumber?: number | null;
+}
+
 export interface InvitePatch {
   label?: string;
   /** Replaces the people on the invite (answers are kept by position). */
@@ -52,7 +60,7 @@ export interface InvitePatch {
 export interface WeddingStore {
   listInvites(): Promise<Invite[]>;
   getInvite(id: string): Promise<Invite | null>;
-  createInvite(names: string[]): Promise<Invite>;
+  createInvite(input: NewInvite): Promise<Invite>;
   updateInvite(id: string, patch: InvitePatch): Promise<Invite>;
   /** Deletes the invite and frees any gift it had reserved. */
   deleteInvite(id: string): Promise<void>;

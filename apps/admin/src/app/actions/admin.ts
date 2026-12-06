@@ -6,6 +6,7 @@ import { wedding } from "@wedding/core/wedding";
 import { getStore } from "@wedding/core/data/store";
 import { defaultInviteLabel, nowStamp } from "@wedding/core/data/invite-helpers";
 import type { Attendance } from "@wedding/core/data/types";
+import { PHONE_ERROR, normalizePhone } from "@wedding/core/phone";
 import { checkPassword, endHostSession, requireHost, startHostSession } from "@wedding/core/host-auth";
 
 /** After a change: drop cached pages and refresh the screen the couple is looking at. */
@@ -30,13 +31,20 @@ export async function logOut() {
 
 // ---------------------------------------------------------------- invites
 
-export async function createInvite(names: string[]) {
+export async function createInvite(input: { label: string; names: string[]; phone: string; tableNumber: number | null }) {
   await requireHost();
-  const clean = names.map((n) => n.trim()).filter(Boolean);
-  if (clean.length === 0) return null;
-  const invite = await getStore().createInvite(clean);
+  const names = input.names.map((n) => n.trim().slice(0, 80)).filter(Boolean);
+  if (names.length === 0) return { error: "Escreva o nome de pelo menos uma pessoa.", label: "" };
+  const phone = normalizePhone(input.phone);
+  if (!phone) return { error: PHONE_ERROR, label: "" };
+  const invite = await getStore().createInvite({
+    names,
+    phone,
+    label: input.label.trim().slice(0, 80) || undefined,
+    tableNumber: input.tableNumber && input.tableNumber > 0 ? input.tableNumber : null,
+  });
   refreshAdmin();
-  return invite;
+  return { error: null, label: invite.label };
 }
 
 export async function setInviteTable(inviteId: string, tableNumber: number | null) {
@@ -62,11 +70,13 @@ export async function saveInvite(
   await requireHost();
   const names = input.names.map((n) => n.trim().slice(0, 80)).filter(Boolean);
   if (names.length === 0) return { error: "O convite precisa de pelo menos uma pessoa." };
+  const phone = normalizePhone(input.phone);
+  if (!phone) return { error: PHONE_ERROR };
   const attendance = input.attendance.slice(0, names.length).map((a) => (a === "yes" || a === "no" ? a : ""));
   await getStore().updateInvite(inviteId, {
     label: input.label.trim().slice(0, 80) || defaultInviteLabel(names),
     names,
-    phone: input.phone.replace(/[^\d+ ]/g, "").trim().slice(0, 20),
+    phone,
     attendance,
   });
   refreshAdmin();

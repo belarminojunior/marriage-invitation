@@ -1,11 +1,15 @@
 "use client";
 
-import { useOptimistic, useState, useTransition, type FormEvent } from "react";
-import { createInvite, markInviteSent, setInviteTable } from "@/app/actions/admin";
+import { useOptimistic, useState, useTransition } from "react";
+import { markInviteSent, setInviteTable } from "@/app/actions/admin";
+import { formatPhone } from "@wedding/core/phone";
 import { CopyIcon, PlusIcon, SendIcon } from "@wedding/core/icons";
 import type { InviteStatus } from "@wedding/core/data/types";
 import { HostHeader, useToast } from "./HostChrome";
+import { BulkSend } from "./BulkSend";
 import { InviteEditor } from "./InviteEditor";
+import { NewInviteSheet } from "./NewInviteSheet";
+import { fillMessage, useMessageTemplate, whatsappUrl } from "./whatsapp-message";
 import type { HostInviteRow, HostTableRow } from "./types";
 import styles from "./host.module.css";
 
@@ -29,12 +33,6 @@ const FILTERS: { key: Filter; label: string; match: (r: HostInviteRow) => boolea
 
 type Change = { id: string; patch: Partial<HostInviteRow> };
 
-function whatsappUrl(row: HostInviteRow, coupleNames: string) {
-  const text = `Olá ${row.label}! Com muita alegria convidamos-vos para o casamento de ${coupleNames}. Este é o vosso convite pessoal: ${row.link}`;
-  const phone = row.phone.replace(/\D/g, "");
-  return `https://wa.me/${phone}?text=${encodeURIComponent(text)}`;
-}
-
 export function HostGuests({
   invites,
   tables,
@@ -50,30 +48,16 @@ export function HostGuests({
     current.map((r) => (r.id === change.id ? { ...r, ...change.patch } : r)),
   );
   const [filter, setFilter] = useState<Filter>("all");
-  const [draft, setDraft] = useState("");
   const [editingId, setEditingId] = useState<string | null>(null);
+  const [creating, setCreating] = useState(false);
+  const [bulk, setBulk] = useState(false);
+  const [template] = useMessageTemplate();
   const [, startTransition] = useTransition();
   const { show, toast } = useToast();
   const editing = rows.find((r) => r.id === editingId) ?? null;
 
   const accepted = rows.filter((r) => r.status === "accepted");
   const visible = rows.filter(FILTERS.find((f) => f.key === filter)!.match);
-
-  const onAdd = (event: FormEvent) => {
-    event.preventDefault();
-    const names = draft.split(",").map((n) => n.trim()).filter(Boolean);
-    if (names.length === 0) return;
-    setDraft("");
-    startTransition(async () => {
-      try {
-        const invite = await createInvite(names);
-        if (invite) show(`Link pessoal criado para ${names[0]}`);
-      } catch {
-        setDraft(names.join(", "));
-        show("Não foi possível criar o convite. Tente outra vez.");
-      }
-    });
-  };
 
   const onTable = (row: HostInviteRow, value: string) => {
     const tableNumber = value ? Number(value) : null;
@@ -97,7 +81,12 @@ export function HostGuests({
   };
 
   const onSend = (row: HostInviteRow) => {
-    window.open(whatsappUrl(row, coupleNames), "_blank", "noopener,noreferrer");
+    if (!row.phone) {
+      show("Este convite ainda não tem número de WhatsApp.");
+      setEditingId(row.id);
+      return;
+    }
+    window.open(whatsappUrl(row, fillMessage(template, row, coupleNames)), "_blank", "noopener,noreferrer");
     show(`A abrir o WhatsApp para ${row.people[0]}…`);
     if (row.status === "new") {
       startTransition(async () => {
@@ -124,22 +113,19 @@ export function HostGuests({
         ]}
       />
 
-      <form className={styles.addForm} onSubmit={onAdd}>
-        <label className="visually-hidden" htmlFor="new-invite">
-          Nomes das pessoas deste convite, separados por vírgula
-        </label>
-        <input
-          id="new-invite"
-          className={styles.input}
-          type="text"
-          placeholder="Nomes: Ana, Carlos…"
-          value={draft}
-          onChange={(e) => setDraft(e.target.value)}
-        />
-        <button type="submit" className={styles.squareButton} aria-label="Adicionar convite e criar link">
-          <PlusIcon size={20} />
+      <div className={styles.guestActions}>
+        <button type="button" className={styles.primaryAction} onClick={() => setCreating(true)}>
+          <PlusIcon size={16} />
+          Novo convite
         </button>
-      </form>
+        <button type="button" className={styles.secondaryAction} onClick={() => setBulk(true)} disabled={rows.length === 0}>
+          <SendIcon size={14} />
+          Enviar por WhatsApp
+          {rows.some((r) => r.status === "new" && r.phone) && (
+            <span className={styles.countBadge}>{rows.filter((r) => r.status === "new" && r.phone).length}</span>
+          )}
+        </button>
+      </div>
 
       <div className={styles.filters}>
         {FILTERS.map((f) => (
@@ -162,6 +148,9 @@ export function HostGuests({
             <div className={styles.cardRow}>
               <div className={styles.cardText}>
                 <span className={styles.cardTitle}>{row.label}</span>
+                <span className={`${styles.cardSub} ${row.phone ? "" : styles.missingPhone}`}>
+                  {row.phone ? formatPhone(row.phone) : "Sem número de WhatsApp"}
+                </span>
                 <span className={styles.cardSub}>
                   {row.status === "accepted"
                     ? `Vêm: ${row.going.join(", ")} (${row.going.length} de ${row.people.length})`
@@ -205,6 +194,27 @@ export function HostGuests({
           </li>
         ))}
       </ul>
+      {creating && (
+        <NewInviteSheet
+          tables={tables}
+          onClose={() => setCreating(false)}
+          onCreated={(label) => {
+            setCreating(false);
+            show(`Convite criado para ${label}`);
+          }}
+        />
+      )}
+      {bulk && (
+        <BulkSend
+          invites={rows}
+          coupleNames={coupleNames}
+          onClose={() => setBulk(false)}
+          onEdit={(id) => {
+            setBulk(false);
+            setEditingId(id);
+          }}
+        />
+      )}
       {editing && (
         <InviteEditor
           key={editing.id}

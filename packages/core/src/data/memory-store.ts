@@ -7,6 +7,7 @@ import {
   type Gift,
   type Invite,
   type InvitePatch,
+  type NewInvite,
   type SeatingTable,
   type WeddingStore,
 } from "./types";
@@ -102,13 +103,13 @@ export class MemoryStore implements WeddingStore {
     return found ? clone(found) : null;
   }
 
-  async createInvite(names: string[]) {
+  async createInvite({ names, phone, label, tableNumber }: NewInvite) {
     const invite: Invite = {
       id: newId(),
-      label: defaultInviteLabel(names),
+      label: label || defaultInviteLabel(names),
       people: names.map((n) => person(n)),
-      tableNumber: null,
-      phone: "",
+      tableNumber: tableNumber ?? null,
+      phone,
       sentAt: "",
       openedAt: "",
       message: "",

@@ -11,6 +11,7 @@ import {
   type Gift,
   type Invite,
   type InvitePatch,
+  type NewInvite,
   type SeatingTable,
   type WeddingStore,
 } from "./types";
@@ -345,17 +346,17 @@ export class SheetsStore implements WeddingStore {
     return rows ? this.toInvite(id, rows) : null;
   }
 
-  createInvite(names: string[]) {
+  createInvite({ names, phone, label, tableNumber }: NewInvite) {
     return exclusive(async () => {
       const existing = await this.readGuestRows(true);
       let id = newId();
       while (existing.has(id)) id = newId();
       const invite: Invite = {
         id,
-        label: defaultInviteLabel(names),
+        label: label || defaultInviteLabel(names),
         people: names.map((name) => ({ name, attendance: "" as const })),
-        tableNumber: null,
-        phone: "",
+        tableNumber: tableNumber ?? null,
+        phone,
         sentAt: "",
         openedAt: "",
         message: "",
