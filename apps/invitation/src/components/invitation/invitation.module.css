@@ -1487,3 +1487,32 @@
     --column: 600px;
   }
 }
+
+/* ------------------------------------------------------------------ guest greeting (save the date) */
+
+.guestGreeting {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  text-align: center;
+}
+
+.guestGreetingLabel {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: var(--bronze);
+}
+
+.guestGreetingName {
+  font-family: var(--script);
+  font-size: calc(36px * var(--title-scale, 1));
+  font-style: var(--title-style, normal);
+  font-weight: var(--title-weight, 400);
+  text-transform: var(--title-transform, none);
+  letter-spacing: var(--title-tracking, normal);
+  line-height: 1.1;
+  color: var(--gold-text);
+}

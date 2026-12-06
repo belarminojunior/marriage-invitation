@@ -2,17 +2,20 @@ import { ceremonyStart, type EventSettings } from "@wedding/core/event";
 import { PinIcon } from "@wedding/core/icons";
 import { WEEKDAYS_PT, weddingDateDots, weddingMonth } from "@wedding/core/wedding-date";
 import { AddToCalendar } from "./AddToCalendar";
+import { GuestGreeting, isPlural } from "./GuestGreeting";
+import type { GuestInvite } from "./types";
 import styles from "./invitation.module.css";
 
 /** 2 · Save the date: monogram and month calendar with the day circled by a heart. */
-export function SaveTheDateSection({ event }: { event: EventSettings }) {
+export function SaveTheDateSection({ event, invite }: { event: EventSettings; invite: GuestInvite | null }) {
   const { title, cells } = weddingMonth(event.date);
 
   return (
     <section id="save-the-date" className={`${styles.section} ${styles.glowTopLeft}`}>
       <div className={`${styles.column} ${styles.saveTheDate}`}>
+        <GuestGreeting invite={invite} />
         <p className={styles.saveTitle}>
-          Reserve a data
+          {isPlural(invite) ? "Reservem" : "Reserve"} a data
           <br />
           do nosso casamento
         </p>

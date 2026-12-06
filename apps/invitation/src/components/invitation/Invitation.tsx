@@ -25,7 +25,12 @@ export function Invitation({ event, invite, gifts }: InvitationProps) {
   const layout = layoutFor(event.template);
 
   const sections: Record<SectionKey, ReactNode> = {
-    date: layout.date === "calendar" ? <SaveTheDateSection event={event} /> : <BigDateSection event={event} />,
+    date:
+      layout.date === "calendar" ? (
+        <SaveTheDateSection event={event} invite={invite} />
+      ) : (
+        <BigDateSection event={event} invite={invite} />
+      ),
     program: <ProgramSection event={event} variant={layout.program} />,
     venue: <VenueSection event={event} />,
     rsvp: (
