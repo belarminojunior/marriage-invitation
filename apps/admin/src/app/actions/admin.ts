@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import { wedding } from "@wedding/core/wedding";
 import { getStore } from "@wedding/core/data/store";
 import { defaultInviteLabel, nowStamp } from "@wedding/core/data/invite-helpers";
-import type { Attendance } from "@wedding/core/data/types";
+import type { Attendance, ResetMode } from "@wedding/core/data/types";
 import { PHONE_ERROR, normalizePhone } from "@wedding/core/phone";
 import { checkPassword, endHostSession, requireHost, startHostSession } from "@wedding/core/host-auth";
 
@@ -87,6 +87,17 @@ export async function deleteInvite(inviteId: string) {
   await requireHost();
   await getStore().deleteInvite(inviteId);
   refreshAdmin();
+}
+
+/** Starts over. The typed confirmation word is checked again here, not only in the browser. */
+export async function resetInvites(mode: ResetMode, releaseGifts: boolean, confirmation: string) {
+  await requireHost();
+  if (mode !== "progress" && mode !== "all") return { error: "Opção inválida." };
+  const word = mode === "all" ? "APAGAR" : "REPOR";
+  if (confirmation.trim().toUpperCase() !== word) return { error: `Escreva ${word} para confirmar.` };
+  await getStore().resetInvites(mode, releaseGifts);
+  refreshAdmin();
+  return { error: null };
 }
 
 // ---------------------------------------------------------------- tables

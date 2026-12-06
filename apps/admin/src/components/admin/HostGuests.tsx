@@ -9,6 +9,7 @@ import { HostHeader, useToast } from "./HostChrome";
 import { BulkSend } from "./BulkSend";
 import { InviteEditor } from "./InviteEditor";
 import { NewInviteSheet } from "./NewInviteSheet";
+import { ResetSheet } from "./ResetSheet";
 import { fillMessage, useMessageTemplate, whatsappUrl } from "./whatsapp-message";
 import type { HostInviteRow, HostTableRow } from "./types";
 import styles from "./host.module.css";
@@ -51,6 +52,7 @@ export function HostGuests({
   const [editingId, setEditingId] = useState<string | null>(null);
   const [creating, setCreating] = useState(false);
   const [bulk, setBulk] = useState(false);
+  const [resetting, setResetting] = useState(false);
   const [template] = useMessageTemplate();
   const [, startTransition] = useTransition();
   const { show, toast } = useToast();
@@ -194,6 +196,23 @@ export function HostGuests({
           </li>
         ))}
       </ul>
+      {rows.length > 0 && (
+        <div className={styles.resetRow}>
+          <button type="button" className={styles.resetLink} onClick={() => setResetting(true)}>
+            Repor convites…
+          </button>
+        </div>
+      )}
+      {resetting && (
+        <ResetSheet
+          count={rows.length}
+          onClose={() => setResetting(false)}
+          onDone={(message) => {
+            setResetting(false);
+            show(message);
+          }}
+        />
+      )}
       {creating && (
         <NewInviteSheet
           tables={tables}

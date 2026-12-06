@@ -8,6 +8,7 @@ import {
   type Invite,
   type InvitePatch,
   type NewInvite,
+  type ResetMode,
   type SeatingTable,
   type WeddingStore,
 } from "./types";
@@ -136,6 +137,20 @@ export class MemoryStore implements WeddingStore {
     data().invites = data().invites.filter((i) => i.id !== id);
     for (const gift of data().gifts) {
       if (gift.inviteId === id) Object.assign(gift, { reservedBy: "", inviteId: "", reservedAt: "" });
+    }
+  }
+
+  async resetInvites(mode: ResetMode, releaseGifts: boolean) {
+    if (mode === "all") {
+      data().invites = [];
+    } else {
+      for (const invite of data().invites) {
+        Object.assign(invite, { sentAt: "", openedAt: "", message: "" });
+        invite.people = invite.people.map((p) => ({ ...p, attendance: "" as const }));
+      }
+    }
+    if (releaseGifts || mode === "all") {
+      for (const gift of data().gifts) Object.assign(gift, { reservedBy: "", inviteId: "", reservedAt: "" });
     }
   }
 

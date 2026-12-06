@@ -12,6 +12,7 @@ import {
   type Invite,
   type InvitePatch,
   type NewInvite,
+  type ResetMode,
   type SeatingTable,
   type WeddingStore,
 } from "./types";
@@ -410,6 +411,47 @@ export class SheetsStore implements WeddingStore {
         })),
       );
       if (rows) await this.deleteRows(SHEET.guests, rows.map((r) => r.rowNumber));
+    });
+  }
+
+  resetInvites(mode: ResetMode, releaseGifts: boolean) {
+    return exclusive(async () => {
+      const guestRows = await this.readRows("guests", true);
+      if (mode === "all") {
+        // Every row below the header, in one request.
+        const sheetId = this.sheetIds.get(SHEET.guests);
+        if (sheetId != null && guestRows.length > 0) {
+          await this.api.spreadsheets.batchUpdate({
+            spreadsheetId: this.spreadsheetId,
+            requestBody: {
+              requests: [
+                { deleteDimension: { range: { sheetId, dimension: "ROWS", startIndex: 1, endIndex: 1 + guestRows.length } } },
+              ],
+            },
+          });
+          this.invalidate();
+        }
+      } else if (guestRows.length > 0) {
+        // Columns G–J: Enviado, Aberto, Resposta, Mensagem.
+        await this.writeRanges([
+          {
+            range: `${SHEET.guests}!G2:J${guestRows.length + 1}`,
+            values: guestRows.map(() => ["", "", ATTENDANCE_TEXT[""], ""]),
+          },
+        ]);
+      }
+
+      if (releaseGifts || mode === "all") {
+        const gifts = await this.readGiftRows(true);
+        await this.writeRanges(
+          gifts
+            .filter(({ gift }) => gift.inviteId || gift.reservedBy)
+            .map(({ gift, rowNumber }) => ({
+              range: `${SHEET.gifts}!A${rowNumber}:G${rowNumber}`,
+              values: [this.giftRowValues({ ...gift, reservedBy: "", inviteId: "", reservedAt: "" })],
+            })),
+        );
+      }
     });
   }
 

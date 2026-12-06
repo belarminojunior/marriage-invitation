@@ -48,7 +48,7 @@ Other scripts (from the root): `npm run build`, `npm run typecheck`, `npm run li
 
 Without Google Sheets credentials each app runs on **in-memory demo data**. In demo mode the two apps do
 **not** share data (each has its own memory); connect Google Sheets to see changes flow between them.
-The admin password defaults to `noivos` in development.
+The admin password defaults to `noivos` in development. To try things locally without touching the real sheet, start an app with `WEDDING_DEMO=1`.
 
 ## Google Sheets setup
 

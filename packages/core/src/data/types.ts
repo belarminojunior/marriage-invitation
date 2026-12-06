@@ -37,6 +37,8 @@ export interface SeatingTable {
   capacity: number;
 }
 
+export type ResetMode = "progress" | "all";
+
 export interface NewInvite {
   names: string[];
   /** WhatsApp number in international form (see phone.ts). */
@@ -64,6 +66,11 @@ export interface WeddingStore {
   updateInvite(id: string, patch: InvitePatch): Promise<Invite>;
   /** Deletes the invite and frees any gift it had reserved. */
   deleteInvite(id: string): Promise<void>;
+  /**
+   * Starts over. "progress" keeps every invite (people, numbers, tables) but clears sent/opened dates,
+   * answers and messages; "all" deletes every invite. Either way, `releaseGifts` frees reserved gifts.
+   */
+  resetInvites(mode: ResetMode, releaseGifts: boolean): Promise<void>;
 
   listGifts(): Promise<Gift[]>;
   addGift(title: string, category?: string): Promise<Gift>;

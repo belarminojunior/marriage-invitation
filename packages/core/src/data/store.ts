@@ -8,6 +8,8 @@ const globalForStore = globalThis as unknown as { __weddingStore?: WeddingStore 
 
 export function isSheetsConfigured(): boolean {
   loadSharedEnv();
+  // WEDDING_DEMO=1 forces the in-memory demo data, e.g. to try things locally without touching the sheet.
+  if (process.env.WEDDING_DEMO === "1") return false;
   return Boolean(
     process.env.GOOGLE_SHEETS_SPREADSHEET_ID &&
       process.env.GOOGLE_SERVICE_ACCOUNT_EMAIL &&

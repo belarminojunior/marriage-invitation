@@ -948,3 +948,69 @@ a.syncBadge:hover {
   font-weight: 700;
   color: #1d6b44;
 }
+
+/* ------------------------------------------------------------------ reset */
+
+.resetRow {
+  display: flex;
+  justify-content: center;
+  padding: 4px 20px 28px;
+}
+
+.resetLink {
+  min-height: 44px;
+  padding: 0 14px;
+  border: 0;
+  background: transparent;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  color: var(--danger-fg);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.resetOptions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.resetOption {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 12px;
+  border-radius: 14px;
+  border: 1.5px solid var(--paper-muted);
+  background: #fff;
+  cursor: pointer;
+}
+
+.resetOption input {
+  margin-top: 3px;
+  width: 18px;
+  height: 18px;
+  accent-color: var(--danger-fg);
+}
+
+.resetOptionOn {
+  border-color: var(--danger-fg);
+  background: var(--danger-bg);
+}
+
+.dangerButton {
+  min-height: 48px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--danger-fg);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+}
+
+.dangerButton:disabled {
+  opacity: 0.4;
+}
