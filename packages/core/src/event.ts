@@ -139,6 +139,13 @@ const isScheduleItem = (x: unknown): x is ScheduleItem =>
   typeof (x as ScheduleItem).label === "string" &&
   typeof (x as ScheduleItem).time === "string";
 
+/**
+ * The invitation text the app used to write in the sheet. Where the couple never changed it,
+ * it gives way to the current default, which is worded to lead into the guest's name.
+ */
+const FORMER_INVITATION_TEXT =
+  "É com grande alegria que vos convidamos para a cerimónia do nosso casamento. Venham celebrar connosco esta nova etapa das nossas vidas.";
+
 /** Builds the event from stored text values; anything missing or unreadable falls back to the default. */
 export function eventFromTexts(texts: Partial<Record<string, string>>): EventSettings {
   const event = defaultEvent();
@@ -155,6 +162,8 @@ export function eventFromTexts(texts: Partial<Record<string, string>>): EventSet
       result[key] = isTemplateId(text.trim()) ? text.trim() : fallback;
     } else if (key === "galleryPhotos") {
       result[key] = parseJsonArray(text, isString) ?? fallback;
+    } else if (key === "invitationText") {
+      result[key] = text.trim() === FORMER_INVITATION_TEXT ? fallback : text;
     } else {
       result[key] = text;
     }

@@ -1,8 +1,7 @@
 "use client";
 
-import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
-import { AnimatePresence, MotionConfig, motion, useScroll, useTransform } from "motion/react";
-import { startMusic } from "./MusicPlayer";
+import { useRef, type ReactNode } from "react";
+import { MotionConfig, motion, useScroll, useTransform } from "motion/react";
 import type { RevealVariant } from "./layouts";
 import m from "./motion.module.css";
 
@@ -125,79 +124,5 @@ export function ParallaxPhoto({ children, className }: { children: ReactNode; cl
     <motion.div ref={ref} className={className} style={{ scale, transformOrigin: "50% 100%" }}>
       {children}
     </motion.div>
-  );
-}
-
-const noopSubscribe = () => () => {};
-
-/**
- * Clássico: the invitation arrives in a sealed envelope. Tapping the wax seal opens the flap,
- * slides the card out and starts the music. Shown once per visit.
- */
-export function EnvelopeIntro({ monogram, names }: { monogram: string; names: string }) {
-  // Already opened earlier in this visit? Only the browser knows; the server always renders the envelope.
-  const seen = useSyncExternalStore(
-    noopSubscribe,
-    () => sessionStorage.getItem("envelope-opened") === "1",
-    () => false,
-  );
-  const [closed, setClosed] = useState(false);
-  const [opening, setOpening] = useState(false);
-  const open = !seen && !closed;
-
-  useEffect(() => {
-    if (!open) return;
-    const overflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    return () => {
-      document.body.style.overflow = overflow;
-    };
-  }, [open]);
-
-  const onOpen = () => {
-    if (opening) return;
-    setOpening(true);
-    startMusic();
-    setTimeout(() => {
-      setClosed(true);
-      sessionStorage.setItem("envelope-opened", "1");
-    }, 1500);
-  };
-
-  return (
-    <AnimatePresence>
-      {open && (
-        <motion.div className={m.envelopeScreen} exit={{ opacity: 0 }} transition={{ duration: 0.6 }}>
-          <div className={m.envelope}>
-            <motion.div
-              className={m.letter}
-              initial={{ opacity: 0 }}
-              animate={opening ? { y: "-58%", opacity: 1 } : { y: "0%", opacity: 0 }}
-              transition={{ delay: 0.35, duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
-            >
-              <span>{names}</span>
-            </motion.div>
-            <div className={m.pocket} />
-            <motion.div
-              className={m.flap}
-              style={{ transformOrigin: "top center" }}
-              animate={opening ? { rotateX: 180 } : { rotateX: 0 }}
-              transition={{ duration: 0.55, ease: "easeInOut" }}
-            />
-            <motion.button
-              type="button"
-              className={m.seal}
-              onClick={onOpen}
-              aria-label="Abrir o convite"
-              animate={opening ? { scale: 0, opacity: 0 } : { scale: [1, 1.06, 1] }}
-              transition={opening ? { duration: 0.3 } : { duration: 2, repeat: Infinity }}
-            >
-              {monogram}
-            </motion.button>
-          </div>
-          <p className={m.envelopeHint}>Toque no selo para abrir</p>
-        </motion.div>
-      )}
-    </AnimatePresence>
   );
 }

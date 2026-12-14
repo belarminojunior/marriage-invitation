@@ -5,6 +5,7 @@ import { BigDateSection } from "./BigDateSection";
 import { CoverSection } from "./CoverSection";
 import { GallerySection } from "./GallerySection";
 import { GiftsSection } from "./GiftsSection";
+import { InviteSection } from "./InviteSection";
 import { SECTION_ORDER, layoutFor, type SectionKey } from "./layouts";
 import { Marquee, MotionRoot, Reveal } from "./Motion";
 import m from "./motion.module.css";
@@ -31,6 +32,7 @@ export function Invitation({ event, invite, gifts }: InvitationProps) {
       ) : (
         <BigDateSection event={event} invite={invite} />
       ),
+    invite: <InviteSection event={event} invite={invite} />,
     program: <ProgramSection event={event} variant={layout.program} />,
     venue: <VenueSection event={event} />,
     rsvp: (

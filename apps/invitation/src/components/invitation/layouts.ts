@@ -6,7 +6,7 @@ import { isTemplateId, type TemplateId } from "@wedding/core/templates";
  * the photos and the motion change too, and the colours and fonts are swapped with CSS variables
  * that every section already uses.
  */
-export type SectionKey = "date" | "program" | "venue" | "rsvp" | "gallery" | "gifts";
+export type SectionKey = "date" | "invite" | "program" | "venue" | "rsvp" | "gallery" | "gifts";
 export type CoverVariant = TemplateId;
 export type ProgramVariant = "timeline" | "numbered" | "list" | "cards" | "bigtime";
 export type DateVariant = "calendar" | "bigdate";
@@ -140,10 +140,10 @@ export const LAYOUTS: Record<TemplateId, Layout> = {
 
 /**
  * One story for every template, so the invitation always reads in the same order:
- * the date to save, the invitation and the programme, the couple's photos, the RSVP,
+ * the date to save, the formal invitation, the programme, the couple's photos, the RSVP,
  * the gift list, and the location last (with the countdown and directions).
  */
-export const SECTION_ORDER: SectionKey[] = ["date", "program", "gallery", "rsvp", "gifts", "venue"];
+export const SECTION_ORDER: SectionKey[] = ["date", "invite", "program", "gallery", "rsvp", "gifts", "venue"];
 
 export function layoutFor(template: string): Layout {
   return LAYOUTS[isTemplateId(template) ? template : "classico"];

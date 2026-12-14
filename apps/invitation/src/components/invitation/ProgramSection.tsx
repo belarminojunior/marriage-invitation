@@ -1,4 +1,4 @@
-import { splitLines, type EventSettings, type ScheduleIcon, type ScheduleItem } from "@wedding/core/event";
+import type { EventSettings, ScheduleIcon, ScheduleItem } from "@wedding/core/event";
 import { HeartSolid } from "@wedding/core/icons";
 import { ScheduleIconSvg } from "@wedding/core/schedule-icons";
 import type { ProgramVariant } from "./layouts";
@@ -8,33 +8,6 @@ import v from "./variants.module.css";
 /** The drawing the couple picked for each moment (see @wedding/core/schedule-icons). */
 function MomentIcon({ icon }: { icon: ScheduleIcon }) {
   return <ScheduleIconSvg icon={icon} size={44} accent="var(--gold-text)" className={styles.timelineIcon} />;
-}
-
-/** The parents' blessing: shown here, after the cover, rather than on the cover itself. */
-function Parents({ event }: { event: EventSettings }) {
-  const groups = [splitLines(event.brideParents), splitLines(event.groomParents)].filter((g) => g.length > 0);
-  if (groups.length === 0) return null;
-  return (
-    <div className={v.parents}>
-      <span className={v.parentsLabel}>Com a bênção dos pais</span>
-      <div className={v.parentsGrid}>
-        {groups.map((names, i) => (
-          <p key={i}>
-            {names.map((name, j) => (
-              <span key={j}>
-                {j > 0 && (
-                  <>
-                    <br />&amp;{" "}
-                  </>
-                )}
-                {name}
-              </span>
-            ))}
-          </p>
-        ))}
-      </div>
-    </div>
-  );
 }
 
 function Schedule({ items, variant }: { items: ScheduleItem[]; variant: ProgramVariant }) {
@@ -87,42 +60,30 @@ function Schedule({ items, variant }: { items: ScheduleItem[]; variant: ProgramV
       );
     default:
       return (
-        <>
-          <div className={styles.programBadge}>Programa</div>
-          <ol className={styles.timeline}>
-            {items.map((item, i) => (
-              <li key={i} className={styles.timelineItem}>
-                <MomentIcon icon={item.icon} />
-                <span className={styles.timelineHeart}>
-                  <HeartSolid size={20} color="var(--ink)" />
-                </span>
-                <span className={styles.timelineLabel}>{item.label}</span>
-                <time className={styles.timeChip}>{item.time}</time>
-              </li>
-            ))}
-          </ol>
-        </>
+        <ol className={styles.timeline}>
+          {items.map((item, i) => (
+            <li key={i} className={styles.timelineItem}>
+              <MomentIcon icon={item.icon} />
+              <span className={styles.timelineHeart}>
+                <HeartSolid size={20} color="var(--ink)" />
+              </span>
+              <span className={styles.timelineLabel}>{item.label}</span>
+              <time className={styles.timeChip}>{item.time}</time>
+            </li>
+          ))}
+        </ol>
       );
   }
 }
 
-/** Invitation text, the parents, and the programme of the day (laid out per template). */
+/** The programme of the day, laid out per template. */
 export function ProgramSection({ event, variant }: { event: EventSettings; variant: ProgramVariant }) {
+  if (event.schedule.length === 0) return null;
   return (
     <section className={`${styles.section} ${styles.glowTopLeft}`}>
       <div className={`${styles.column} ${styles.program}`}>
-        <h2 className={styles.programTitle}>Convite especial</h2>
-        <Parents event={event} />
-        <p className={styles.programIntro}>{event.invitationText}</p>
-        {variant !== "timeline" && <p className={v.programHeading}>Programa</p>}
+        <h2 className={variant === "timeline" ? styles.programBadge : styles.programTitle}>Programa</h2>
         <Schedule items={event.schedule} variant={variant} />
-
-        {event.verseText && (
-          <div className={styles.verse}>
-            <p className={styles.verseText}>{event.verseText}</p>
-            <p className={styles.verseRef}>{event.verseReference}</p>
-          </div>
-        )}
       </div>
     </section>
   );

@@ -20,7 +20,7 @@ export const TEMPLATES: TemplateInfo[] = [
   {
     id: "classico",
     name: "Clássico",
-    description: "Abre com um envelope selado. Foto em ecrã inteiro, letra cursiva e dourado, calendário do mês.",
+    description: "Foto do casal em ecrã inteiro, letra cursiva e dourado, calendário do mês.",
     swatches: { background: "#efece7", text: "#1e1c1a", accent: "#c9a56a", cover: "#1b1a18" },
   },
   {

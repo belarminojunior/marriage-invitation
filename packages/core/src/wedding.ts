@@ -25,8 +25,7 @@ export const wedding = {
     artist: "[Artista]",
   },
 
-  invitationText:
-    "É com grande alegria que vos convidamos para a cerimónia do nosso casamento. Venham celebrar connosco esta nova etapa das nossas vidas.",
+  invitationText: "Têm a honra de vos convidar para a celebração do seu enlace matrimonial:",
 
   schedule: [
     { icon: "welcome", label: "Boas-vindas", time: "14:30" },

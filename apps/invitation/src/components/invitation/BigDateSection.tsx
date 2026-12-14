@@ -1,8 +1,7 @@
 import { ceremonyStart, type EventSettings } from "@wedding/core/event";
-import { PinIcon } from "@wedding/core/icons";
 import { weddingDateParts, weddingWeekday } from "@wedding/core/wedding-date";
 import { AddToCalendar } from "./AddToCalendar";
-import { GuestGreeting, isPlural } from "./GuestGreeting";
+import { isPlural } from "./guest-text";
 import type { GuestInvite } from "./types";
 import styles from "./invitation.module.css";
 import v from "./variants.module.css";
@@ -15,7 +14,6 @@ export function BigDateSection({ event, invite }: { event: EventSettings; invite
   return (
     <section id="save-the-date" className={`${styles.section} ${v.bigDateSection}`}>
       <div className={`${styles.column} ${v.bigDate}`}>
-        <GuestGreeting invite={invite} />
         <p className={v.bigDateKicker}>{isPlural(invite) ? "Reservem" : "Reserve"} a data</p>
         <p className={v.bigDateDay}>{String(day).padStart(2, "0")}</p>
         <p className={v.bigDateMonth}>
@@ -24,10 +22,6 @@ export function BigDateSection({ event, invite }: { event: EventSettings; invite
         <p className={v.bigDateMeta}>
           {weddingWeekday(event.date)} · {event.time}
           {event.city ? ` · ${event.city}` : ""}
-        </p>
-        <p className={styles.place}>
-          <PinIcon size={14} />
-          {event.venueShortAddress}
         </p>
           <AddToCalendar
             title={`Casamento de ${event.bride} & ${event.groom}`}

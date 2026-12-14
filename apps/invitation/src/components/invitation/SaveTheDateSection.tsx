@@ -1,8 +1,7 @@
 import { ceremonyStart, type EventSettings } from "@wedding/core/event";
-import { PinIcon } from "@wedding/core/icons";
 import { WEEKDAYS_PT, weddingDateDots, weddingMonth } from "@wedding/core/wedding-date";
 import { AddToCalendar } from "./AddToCalendar";
-import { GuestGreeting, isPlural } from "./GuestGreeting";
+import { isPlural } from "./guest-text";
 import type { GuestInvite } from "./types";
 import styles from "./invitation.module.css";
 
@@ -13,7 +12,6 @@ export function SaveTheDateSection({ event, invite }: { event: EventSettings; in
   return (
     <section id="save-the-date" className={`${styles.section} ${styles.glowTopLeft}`}>
       <div className={`${styles.column} ${styles.saveTheDate}`}>
-        <GuestGreeting invite={invite} />
         <p className={styles.saveTitle}>
           {isPlural(invite) ? "Reservem" : "Reserve"} a data
           <br />
@@ -61,10 +59,6 @@ export function SaveTheDateSection({ event, invite }: { event: EventSettings; in
 
         <div className={styles.saveFooter}>
           <p className={styles.dateLine}>{weddingDateDots(event.date)}</p>
-          <p className={styles.place}>
-            <PinIcon size={14} />
-            {event.venueShortAddress}
-          </p>
           <AddToCalendar
             title={`Casamento de ${event.bride} & ${event.groom}`}
             start={ceremonyStart(event)}

@@ -558,17 +558,6 @@
   letter-spacing: 2px;
 }
 
-.place {
-  margin: 0;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 1.5px;
-  text-transform: uppercase;
-}
-
 /* ------------------------------------------------------------------ 3 · program */
 
 .program {
@@ -589,18 +578,9 @@
   letter-spacing: var(--title-tracking, normal);
 }
 
-.programIntro {
-  margin: 0;
-  text-align: center;
-  font-size: 12px;
-  font-weight: 600;
-  letter-spacing: 1px;
-  line-height: 1.75;
-  text-transform: uppercase;
-}
-
 .programBadge {
-  margin-top: 6px;
+  margin: 0 0 6px;
+  font-weight: 400;
   width: 220px;
   min-height: 44px;
   border-radius: 999px;
@@ -645,6 +625,7 @@
 }
 
 .timelineLabel {
+  padding-right: 8px;
   font-size: 13px;
   font-weight: 600;
   letter-spacing: 1.5px;
@@ -666,19 +647,8 @@
   justify-content: center;
 }
 
-.verse {
-  margin-top: auto;
-  text-align: center;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.verse p {
-  margin: 0;
-}
-
 .verseText {
+  margin: 0;
   font-family: var(--verse-font);
   font-style: italic;
   font-size: 19px;
@@ -686,6 +656,7 @@
 }
 
 .verseRef {
+  margin: 0;
   font-size: 10px;
   font-weight: 600;
   letter-spacing: 2px;
@@ -1486,33 +1457,4 @@
   :global(main[data-template]) {
     --column: 600px;
   }
-}
-
-/* ------------------------------------------------------------------ guest greeting (save the date) */
-
-.guestGreeting {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 4px;
-  text-align: center;
-}
-
-.guestGreetingLabel {
-  font-size: 10px;
-  font-weight: 600;
-  letter-spacing: 3px;
-  text-transform: uppercase;
-  color: var(--bronze);
-}
-
-.guestGreetingName {
-  font-family: var(--script);
-  font-size: calc(36px * var(--title-scale, 1));
-  font-style: var(--title-style, normal);
-  font-weight: var(--title-weight, 400);
-  text-transform: var(--title-transform, none);
-  letter-spacing: var(--title-tracking, normal);
-  line-height: 1.1;
-  color: var(--gold-text);
 }

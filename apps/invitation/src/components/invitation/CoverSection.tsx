@@ -4,7 +4,7 @@ import type { MouseEvent } from "react";
 import type { EventSettings } from "@wedding/core/event";
 import { ChevronDown, ImageIcon } from "@wedding/core/icons";
 import type { CoverVariant } from "./layouts";
-import { DrawnRule, EnvelopeIntro, LetterReveal, Marquee, ParallaxPhoto, Petals } from "./Motion";
+import { DrawnRule, LetterReveal, Marquee, ParallaxPhoto, Petals } from "./Motion";
 import { MusicPlayer, startMusic } from "./MusicPlayer";
 import m from "./motion.module.css";
 import styles from "./invitation.module.css";
@@ -139,7 +139,6 @@ export function CoverSection({ event, variant }: CoverSectionProps) {
     default:
       return (
         <section className={styles.cover} aria-label="Capa do convite">
-          <EnvelopeIntro monogram={event.monogram} names={`${event.bride} & ${event.groom}`} />
           {event.coverPhotoUrl ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img className={styles.coverPhoto} src={event.coverPhotoUrl} alt={`${event.bride} e ${event.groom}`} />
