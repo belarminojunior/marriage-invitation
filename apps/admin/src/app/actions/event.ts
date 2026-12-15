@@ -43,6 +43,8 @@ function cleanPatch(input: Partial<EventSettings>): Partial<EventSettings> {
   set("venueShortAddress", text(input.venueShortAddress, 160));
   set("venueAddress", text(input.venueAddress, 300));
   set("mapQuery", text(input.mapQuery, 300));
+  set("venueDirectionsPhotoUrl", url(input.venueDirectionsPhotoUrl));
+  set("venueDirectionsNote", text(input.venueDirectionsNote, 600));
   set("galleryQuote", text(input.galleryQuote, 400));
   if (typeof input.giftsEnabled === "boolean") set("giftsEnabled", input.giftsEnabled);
 
@@ -51,7 +53,14 @@ function cleanPatch(input: Partial<EventSettings>): Partial<EventSettings> {
       "schedule",
       input.schedule
         .filter((s): s is ScheduleItem => !!s && isScheduleIcon(s.icon) && typeof s.label === "string")
-        .map((s) => ({ icon: s.icon, label: s.label.trim().slice(0, 60), time: String(s.time ?? "").trim().slice(0, 10) }))
+        .map((s) => {
+          const item: ScheduleItem = { icon: s.icon, label: s.label.trim().slice(0, 60), time: String(s.time ?? "").trim().slice(0, 10) };
+          const place = text(s.place, 120);
+          const mapUrl = url(s.mapUrl);
+          if (place) item.place = place;
+          if (mapUrl) item.mapUrl = mapUrl;
+          return item;
+        })
         .filter((s) => s.label)
         .slice(0, 12),
     );

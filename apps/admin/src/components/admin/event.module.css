@@ -140,6 +140,53 @@
   gap: 8px;
 }
 
+.scheduleItem {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--line-strong);
+}
+
+.schedulePlace {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+  gap: 6px;
+  padding-left: 58px;
+}
+
+@media (max-width: 560px) {
+  .schedulePlace {
+    grid-template-columns: 1fr;
+    padding-left: 0;
+  }
+}
+
+.parents {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.parentRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px;
+  align-items: center;
+}
+
+.memoryCheck {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  white-space: nowrap;
+}
+
 .scheduleRow {
   display: grid;
   grid-template-columns: 52px minmax(0, 1fr) 96px 44px;

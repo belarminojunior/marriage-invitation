@@ -1,20 +1,23 @@
 /* Layout variants used by the templates: parents block, programme styles and the big date. */
 
-/* ------------------------------------------------------------------ parents */
+/* ------------------------------------------------------------------ the couple and their parents */
 
-.parents {
+/* Each of the couple stands above "Filha de" / "Filho de" and their parents' full names.
+   Phones stack the two (full names need the width); wider screens put them side by side. */
+.families {
   width: 100%;
-  padding: 14px 0;
+  padding: 18px 0 20px;
   border-top: 1px solid var(--line-strong);
   border-bottom: 1px solid var(--line-strong);
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 8px;
+  gap: 14px;
+  container-type: inline-size;
 }
 
 .parentsLabel {
-  font-size: 9px;
+  font-size: 10px;
   font-weight: 600;
   letter-spacing: 2px;
   line-height: 1.6;
@@ -24,19 +27,127 @@
   color: var(--bronze);
 }
 
-.parentsGrid {
+.familiesGrid {
   width: 100%;
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
-  gap: 16px;
-  text-align: center;
-  font-family: var(--serif);
-  font-size: 14px;
-  line-height: 1.5;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
 }
 
-.parentsGrid p {
+.familiesAmp {
+  font-family: var(--script);
+  font-size: calc(34px * var(--title-scale, 1));
+  line-height: 1;
+  color: var(--gold-text);
+}
+
+.family {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.familyName {
   margin: 0;
+  font-family: var(--script);
+  font-size: calc(46px * var(--title-scale, 1));
+  line-height: 1.05;
+  color: var(--gold-text);
+  font-style: var(--title-style, normal);
+  font-weight: var(--title-weight, 400);
+  text-transform: var(--title-transform, none);
+  letter-spacing: var(--title-tracking, normal);
+  overflow-wrap: anywhere;
+}
+
+.familyRole {
+  margin-top: 4px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 2.5px;
+  text-transform: uppercase;
+  color: var(--bronze);
+}
+
+.familyParents {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  font-family: var(--serif);
+  font-size: 17px;
+  line-height: 1.45;
+  text-wrap: balance;
+}
+
+.familyParent {
+  display: block;
+}
+
+.familyAmp {
+  display: block;
+  line-height: 1.3;
+}
+
+.inMemory {
+  font-size: 0.8em;
+  font-style: italic;
+  color: var(--bronze);
+}
+
+@container (min-width: 520px) {
+  .familiesGrid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    align-items: start;
+    gap: 16px;
+  }
+
+  .familiesAmp {
+    padding-top: 6px;
+  }
+}
+
+/* ------------------------------------------------------------------ programme: place of a moment */
+
+.momentText {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.momentPlace {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 13px;
+  font-weight: 400;
+  letter-spacing: normal;
+  line-height: 1.35;
+  text-transform: none;
+  color: inherit;
+}
+
+.momentMap {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 0;
+  font-weight: 600;
+  color: var(--gold-text);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* Centred layouts (list, cards) centre the place too. */
+.plainList .momentPlace,
+.card .momentPlace {
+  align-items: center;
+  text-align: center;
 }
 
 /* ------------------------------------------------------------------ Editorial: numbered */
@@ -101,7 +212,7 @@
   letter-spacing: 4px;
 }
 
-.plainList span {
+.plainLabel {
   font-size: 11px;
   font-weight: 500;
   letter-spacing: 5px;
@@ -250,19 +361,6 @@
   display: flex;
   flex-direction: column;
   gap: 6px;
-}
-
-.inviteCouple {
-  margin: 0;
-  font-family: var(--script);
-  font-size: calc(52px * var(--title-scale, 1));
-  line-height: 1.05;
-  color: var(--gold-text);
-  font-style: var(--title-style, normal);
-  font-weight: var(--title-weight, 400);
-  text-transform: var(--title-transform, none);
-  letter-spacing: var(--title-tracking, normal);
-  text-wrap: balance;
 }
 
 .inviteText {

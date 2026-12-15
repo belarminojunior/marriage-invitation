@@ -3,7 +3,7 @@ import { NavigateIcon } from "@wedding/core/icons";
 import { Countdown } from "./Countdown";
 import styles from "./invitation.module.css";
 
-/** 4 · Countdown to the ceremony, venue map and directions. */
+/** Last section: countdown to the ceremony, venue map, directions and, if any, how to get in. */
 export function VenueSection({ event }: { event: EventSettings }) {
   const query = encodeURIComponent(event.mapQuery || event.venueAddress || event.venueName);
 
@@ -42,6 +42,20 @@ export function VenueSection({ event }: { event: EventSettings }) {
           <NavigateIcon />
           Como chegar
         </a>
+
+        {(event.venueDirectionsPhotoUrl || event.venueDirectionsNote) && (
+          <div className={styles.directions}>
+            <p className={styles.eyebrow}>Como entrar</p>
+            {event.venueDirectionsNote && <p className={styles.directionsNote}>{event.venueDirectionsNote}</p>}
+            {event.venueDirectionsPhotoUrl && (
+              <a href={event.venueDirectionsPhotoUrl} target="_blank" rel="noopener noreferrer" className={styles.directionsPhoto}>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={event.venueDirectionsPhotoUrl} alt={`Direções para entrar em ${event.venueName}`} loading="lazy" />
+                <span>Toque para ampliar</span>
+              </a>
+            )}
+          </div>
+        )}
 
       </div>
     </section>

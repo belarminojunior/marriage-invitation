@@ -4,7 +4,7 @@ import { useState, useTransition, type ReactNode } from "react";
 import { upload } from "@vercel/blob/client";
 import { saveEvent } from "@/app/actions/event";
 import { ChevronLeft, ChevronRight, CloseIcon, ImageIcon, MusicIcon, PlusIcon } from "@wedding/core/icons";
-import type { EventSettings } from "@wedding/core/event";
+import { formatParent, parseParents, type EventSettings, type Parent } from "@wedding/core/event";
 import { HostHeader, useToast } from "./HostChrome";
 import { IconPicker } from "./IconPicker";
 import { TemplatePicker } from "./TemplatePicker";
@@ -72,6 +72,39 @@ function Field({
         <input className={styles.input} type={type} value={value} placeholder={placeholder} onChange={(e) => onChange(e.target.value)} />
       )}
     </label>
+  );
+}
+
+/** Father and mother with their full names; a parent who has passed away is marked "em memória". */
+function ParentsField({ side, value, onChange }: { side: "noiva" | "noivo"; value: string; onChange: (value: string) => void }) {
+  const [slots, setSlots] = useState<Parent[]>(() => {
+    const parents = parseParents(value);
+    return [0, 1].map((i) => parents[i] ?? { name: "", inMemory: false });
+  });
+  const update = (index: number, patch: Partial<Parent>) => {
+    const next = slots.map((p, i) => (i === index ? { ...p, ...patch } : p));
+    setSlots(next);
+    onChange(next.map(formatParent).filter(Boolean).join("\n"));
+  };
+  return (
+    <fieldset className={styles.parents}>
+      <legend className={styles.label}>Pais {side === "noiva" ? "da noiva" : "do noivo"}</legend>
+      {slots.map((parent, i) => (
+        <div key={i} className={styles.parentRow}>
+          <input
+            className={styles.input}
+            aria-label={`${i === 0 ? "Pai" : "Mãe"} ${side === "noiva" ? "da noiva" : "do noivo"}`}
+            placeholder={`${i === 0 ? "Pai" : "Mãe"} · nome completo`}
+            value={parent.name}
+            onChange={(e) => update(i, { name: e.target.value })}
+          />
+          <label className={styles.memoryCheck}>
+            <input type="checkbox" checked={parent.inMemory} onChange={(e) => update(i, { inMemory: e.target.checked })} />
+            Em memória
+          </label>
+        </div>
+      ))}
+    </fieldset>
   );
 }
 
@@ -176,8 +209,8 @@ export function EventEditor({
             <Field label="Monograma (iniciais)" value={event.monogram} onChange={(v) => set("monogram", v.toUpperCase())} />
           </div>
           <div className={styles.grid}>
-            <Field label="Pais da noiva (um por linha)" value={event.brideParents} multiline onChange={(v) => set("brideParents", v)} />
-            <Field label="Pais do noivo (um por linha)" value={event.groomParents} multiline onChange={(v) => set("groomParents", v)} />
+            <ParentsField side="noiva" value={event.brideParents} onChange={(v) => set("brideParents", v)} />
+            <ParentsField side="noivo" value={event.groomParents} onChange={(v) => set("groomParents", v)} />
           </div>
         </Section>
 
@@ -199,13 +232,57 @@ export function EventEditor({
             placeholder="Nome do local, cidade, país"
             onChange={(v) => set("mapQuery", v)}
           />
+          <div className={styles.mediaRow}>
+            <div className={styles.coverPreview}>
+              {event.venueDirectionsPhotoUrl ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={event.venueDirectionsPhotoUrl} alt="Imagem de direções" />
+              ) : (
+                <span className={styles.emptyMedia}>
+                  <ImageIcon size={28} />
+                  Sem imagem de direções
+                </span>
+              )}
+            </div>
+            <div className={styles.mediaActions}>
+              <span className={styles.hint}>
+                Opcional: um mapa ou foto que mostre por onde entrar no local. Aparece por baixo do mapa, no fim do convite.
+              </span>
+              <label className={styles.uploadButton} aria-disabled={!uploadsEnabled || !!busy}>
+                <input
+                  type="file"
+                  accept="image/*"
+                  disabled={!uploadsEnabled || !!busy}
+                  onChange={(e) => onUpload(e.target.files, "fotos", ([url]) => ({ venueDirectionsPhotoUrl: url }))}
+                />
+                {event.venueDirectionsPhotoUrl ? "Trocar imagem de direções" : "Carregar imagem de direções"}
+              </label>
+              {event.venueDirectionsPhotoUrl && (
+                <button
+                  type="button"
+                  className={styles.linkButton}
+                  onClick={() => persist({ venueDirectionsPhotoUrl: "" }, "Imagem de direções removida")}
+                >
+                  Remover imagem
+                </button>
+              )}
+            </div>
+          </div>
+          <Field
+            label="Indicações para chegar (opcional)"
+            value={event.venueDirectionsNote}
+            multiline
+            placeholder="Ex.: Há duas entradas; use a entrada principal, junto ao parque."
+            onChange={(v) => set("venueDirectionsNote", v)}
+          />
         </Section>
 
         <Section title="Convite e programa">
           <Field label="Texto do convite" value={event.invitationText} multiline onChange={(v) => set("invitationText", v)} />
           <ul className={styles.schedule}>
             {event.schedule.map((item, i) => (
-              <li key={i} className={styles.scheduleRow}>
+              <li key={i} className={styles.scheduleItem}>
+                <div className={styles.scheduleRow}>
                 <IconPicker
                   value={item.icon}
                   label={item.label || `Momento ${i + 1}`}
@@ -232,6 +309,25 @@ export function EventEditor({
                 >
                   <CloseIcon size={16} />
                 </button>
+                </div>
+                <div className={styles.schedulePlace}>
+                  <input
+                    className={styles.input}
+                    aria-label={`Local do momento ${i + 1}`}
+                    placeholder="Local (opcional), ex.: IEAD-Baixa"
+                    value={item.place ?? ""}
+                    onChange={(e) => setScheduleItem(i, { place: e.target.value })}
+                  />
+                  <input
+                    className={styles.input}
+                    aria-label={`Link do Google Maps do momento ${i + 1}`}
+                    type="url"
+                    inputMode="url"
+                    placeholder="Link do Google Maps (opcional)"
+                    value={item.mapUrl ?? ""}
+                    onChange={(e) => setScheduleItem(i, { mapUrl: e.target.value })}
+                  />
+                </div>
               </li>
             ))}
           </ul>

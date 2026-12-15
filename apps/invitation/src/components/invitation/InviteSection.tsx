@@ -1,38 +1,36 @@
-import { splitLines, type EventSettings } from "@wedding/core/event";
+import { parseParents, type EventSettings } from "@wedding/core/event";
 import type { GuestInvite } from "./types";
 import styles from "./invitation.module.css";
 import v from "./variants.module.css";
 
-/** The blessing, with both sets of parents side by side. */
-function Parents({ event }: { event: EventSettings }) {
-  const groups = [splitLines(event.brideParents), splitLines(event.groomParents)].filter((g) => g.length > 0);
-  if (groups.length === 0) return null;
+/** One of the couple, with "Filha de" / "Filho de" and their parents' full names below. */
+function Family({ name, role, parentsText }: { name: string; role: string; parentsText: string }) {
+  const parents = parseParents(parentsText);
   return (
-    <div className={v.parents}>
-      <span className={v.parentsLabel}>Com o amor de Deus e a bênção de seus pais</span>
-      <div className={v.parentsGrid}>
-        {groups.map((names, i) => (
-          <p key={i}>
-            {names.map((name, j) => (
-              <span key={j}>
-                {j > 0 && (
-                  <>
-                    <br />&amp;{" "}
-                  </>
-                )}
-                {name}
+    <div className={v.family}>
+      <p className={v.familyName}>{name}</p>
+      {parents.length > 0 && (
+        <>
+          <span className={v.familyRole}>{role}</span>
+          <p className={v.familyParents}>
+            {parents.map((parent, i) => (
+              <span key={i} className={v.familyParent}>
+                {i > 0 && <span className={v.familyAmp}>&amp;</span>}
+                {parent.name}
+                {parent.inMemory && <span className={v.inMemory}> (em memória)</span>}
               </span>
             ))}
           </p>
-        ))}
-      </div>
+        </>
+      )}
     </div>
   );
 }
 
 /**
  * The formal invitation, worded like a printed one: Bible verse, the parents' blessing,
- * the couple, the invitation text and, on a personal link, who is being invited.
+ * each of the couple above their parents' names, the invitation text and, on a personal link,
+ * who is being invited.
  */
 export function InviteSection({ event, invite }: { event: EventSettings; invite: GuestInvite | null }) {
   // The text usually ends in ":" to introduce the guest; without a guest that colon would dangle.
@@ -47,10 +45,16 @@ export function InviteSection({ event, invite }: { event: EventSettings; invite:
             <p className={styles.verseRef}>{event.verseReference}</p>
           </div>
         )}
-        <Parents event={event} />
-        <h2 className={v.inviteCouple}>
-          {event.bride} <span>&amp;</span> {event.groom}
-        </h2>
+        <div className={v.families}>
+          <span className={v.parentsLabel}>Com o amor de Deus e a bênção de seus pais</span>
+          <div className={v.familiesGrid}>
+            <Family name={event.bride} role="Filha de" parentsText={event.brideParents} />
+            <span className={v.familiesAmp} aria-hidden="true">
+              &amp;
+            </span>
+            <Family name={event.groom} role="Filho de" parentsText={event.groomParents} />
+          </div>
+        </div>
         <p className={v.inviteText}>{text}</p>
         {invite && <p className={v.inviteGuest}>{invite.label}</p>}
       </div>

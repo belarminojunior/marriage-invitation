@@ -13,6 +13,10 @@ export interface ScheduleItem {
   icon: ScheduleIcon;
   label: string;
   time: string;
+  /** Where this moment happens, e.g. "IEAD-Baixa". Optional. */
+  place?: string;
+  /** A Google Maps link for that place. Optional. */
+  mapUrl?: string;
 }
 
 export interface EventSettings {
@@ -41,6 +45,9 @@ export interface EventSettings {
   venueShortAddress: string;
   venueAddress: string;
   mapQuery: string;
+  /** A picture showing guests the way in (e.g. which entrance to use). Optional. */
+  venueDirectionsPhotoUrl: string;
+  venueDirectionsNote: string;
   galleryQuote: string;
   galleryPhotos: string[];
   giftsEnabled: boolean;
@@ -74,6 +81,8 @@ export const EVENT_FIELDS: { key: keyof EventSettings; label: string }[] = [
   { key: "venueShortAddress", label: "Local · endereço curto" },
   { key: "venueAddress", label: "Local · endereço" },
   { key: "mapQuery", label: "Local · pesquisa no mapa" },
+  { key: "venueDirectionsPhotoUrl", label: "Local · imagem de direções" },
+  { key: "venueDirectionsNote", label: "Local · indicações" },
   { key: "galleryQuote", label: "Galeria · frase" },
   { key: "galleryPhotos", label: "Galeria · fotos (JSON)" },
   { key: "giftsEnabled", label: "Lista de presentes visível" },
@@ -104,6 +113,8 @@ export function defaultEvent(): EventSettings {
     venueShortAddress: wedding.venue.shortAddress,
     venueAddress: wedding.venue.address,
     mapQuery: wedding.venue.mapQuery,
+    venueDirectionsPhotoUrl: "",
+    venueDirectionsNote: "",
     galleryQuote: wedding.gallery.quote,
     galleryPhotos: [],
     giftsEnabled: false,
@@ -137,7 +148,9 @@ const isScheduleItem = (x: unknown): x is ScheduleItem =>
   x !== null &&
   isScheduleIcon((x as ScheduleItem).icon) &&
   typeof (x as ScheduleItem).label === "string" &&
-  typeof (x as ScheduleItem).time === "string";
+  typeof (x as ScheduleItem).time === "string" &&
+  ["undefined", "string"].includes(typeof (x as ScheduleItem).place) &&
+  ["undefined", "string"].includes(typeof (x as ScheduleItem).mapUrl);
 
 /**
  * The invitation text the app used to write in the sheet. Where the couple never changed it,
@@ -188,6 +201,27 @@ export function splitLines(text: string): string[] {
     .split(/\r?\n/)
     .map((l) => l.trim())
     .filter(Boolean);
+}
+
+/** Written after a parent's name when they have passed away, e.g. "Inácio Bucuane (em memória)". */
+export const IN_MEMORY_SUFFIX = "(em memória)";
+
+export interface Parent {
+  name: string;
+  inMemory: boolean;
+}
+
+/** One parent per line in the sheet; the "(em memória)" note is kept as part of the line. */
+export function parseParents(text: string): Parent[] {
+  return splitLines(text).map((line) => {
+    const inMemory = line.toLowerCase().endsWith(IN_MEMORY_SUFFIX);
+    return { name: inMemory ? line.slice(0, -IN_MEMORY_SUFFIX.length).trim() : line, inMemory };
+  });
+}
+
+export function formatParent(parent: Parent): string {
+  const name = parent.name.trim();
+  return name && parent.inMemory ? `${name} ${IN_MEMORY_SUFFIX}` : name;
 }
 
 export function isValidDate(date: string): boolean {
