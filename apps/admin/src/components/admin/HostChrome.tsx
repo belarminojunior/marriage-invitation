@@ -9,6 +9,7 @@ import styles from "./host.module.css";
 
 const TABS = [
   { href: "/guests", label: "Convidados" },
+  { href: "/save-the-date", label: "Save the date" },
   { href: "/tables", label: "Mesas" },
   { href: "/gifts", label: "Presentes" },
   { href: "/sheet", label: "Folha" },

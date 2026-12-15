@@ -153,3 +153,11 @@ export async function removeGift(giftId: string) {
   await getStore().removeGift(giftId);
   refreshAdmin();
 }
+
+// ---------------------------------------------------------------- save the date
+
+export async function removeDateSignup(id: string) {
+  await requireHost();
+  await getStore().removeDateSignup(id);
+  refreshAdmin();
+}

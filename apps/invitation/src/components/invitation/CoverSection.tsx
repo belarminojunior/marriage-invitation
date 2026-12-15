@@ -13,6 +13,8 @@ import c from "./covers.module.css";
 interface CoverSectionProps {
   event: EventSettings;
   variant: CoverVariant;
+  /** Text of the button that opens the page ("Abrir convite" by default). */
+  openLabel?: string;
 }
 
 /** Scrolls to the section right after the cover and starts the song. */
@@ -37,7 +39,7 @@ function Photo({ event, className, fallback }: { event: EventSettings; className
  * 1 · Cover. Only the couple: no guest name, parents or date here (those come later in the invitation).
  * Each template has its own cover layout.
  */
-export function CoverSection({ event, variant }: CoverSectionProps) {
+export function CoverSection({ event, variant, openLabel }: CoverSectionProps) {
   const player = event.songUrl ? (
     <MusicPlayer src={event.songUrl} title={event.songTitle} artist={event.songArtist} variant={variant === "classico" ? "card" : "floating"} />
   ) : null;
@@ -62,7 +64,7 @@ export function CoverSection({ event, variant }: CoverSectionProps) {
               <figcaption>Vamos casar-nos</figcaption>
             </figure>
             <button type="button" className={c.editorialOpen} onClick={openInvitation}>
-              Abrir convite
+              {openLabel ?? "Abrir convite"}
               <ChevronDown size={16} />
             </button>
           </div>
@@ -81,7 +83,7 @@ export function CoverSection({ event, variant }: CoverSectionProps) {
             <LetterReveal text={event.groom} delay={0.6 + event.bride.length * 0.07} />
           </h1>
           <button type="button" className={c.minimalOpen} onClick={openInvitation}>
-            Abrir
+            {openLabel ?? "Abrir"}
           </button>
           {player}
         </section>
@@ -103,7 +105,7 @@ export function CoverSection({ event, variant }: CoverSectionProps) {
             {event.groom}
           </h1>
           <button type="button" className={c.gardenOpen} onClick={openInvitation}>
-            Abrir convite
+            {openLabel ?? "Abrir convite"}
             <ChevronDown size={16} />
           </button>
           {player}
@@ -129,7 +131,7 @@ export function CoverSection({ event, variant }: CoverSectionProps) {
             <span>{event.groom}</span>
           </h1>
           <button type="button" className={c.modernOpen} onClick={openInvitation}>
-            Abrir convite
+            {openLabel ?? "Abrir convite"}
             <ChevronDown size={16} />
           </button>
           {player}
@@ -164,7 +166,7 @@ export function CoverSection({ event, variant }: CoverSectionProps) {
               {event.groom}
             </h1>
             <button type="button" className={styles.openButton} onClick={openInvitation}>
-              Abrir convite
+              {openLabel ?? "Abrir convite"}
               <ChevronDown size={16} strokeWidth={1.6} />
             </button>
           </div>

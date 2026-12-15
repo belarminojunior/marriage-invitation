@@ -3,7 +3,9 @@ import { defaultEvent, type EventSettings } from "../event";
 import { defaultInviteLabel, newId, nowStamp } from "./invite-helpers";
 import {
   GiftTakenError,
+  MAX_DATE_SIGNUPS,
   NotFoundError,
+  type DateSignup,
   type Gift,
   type Invite,
   type InvitePatch,
@@ -22,6 +24,7 @@ interface MemoryData {
   invites: Invite[];
   gifts: Gift[];
   tables: SeatingTable[];
+  signups: DateSignup[];
 }
 
 function person(name: string, attendance: "yes" | "no" | "" = "") {
@@ -82,6 +85,10 @@ function seed(): MemoryData {
     tables: wedding.defaultTables.map((name, i) => ({
       number: i + 1, name, capacity: wedding.defaultTableCapacity,
     })),
+    signups: [
+      { id: "sd0001", name: "Convidado 09", phone: "+258841230009", createdAt: "2026-12-10 18:20" },
+      { id: "sd0002", name: "Convidado 01", phone: "+258841230001", createdAt: "2026-12-11 09:05" },
+    ],
   };
 }
 
@@ -196,6 +203,28 @@ export class MemoryStore implements WeddingStore {
   async updateEvent(patch: Partial<EventSettings>) {
     data().event = { ...data().event, ...patch };
     return clone(data().event);
+  }
+
+  async listDateSignups() {
+    return clone(data().signups).reverse();
+  }
+
+  async addDateSignup(name: string, phone: string) {
+    const signups = data().signups;
+    const createdAt = nowStamp(wedding.timeZone);
+    const existing = signups.find((s) => s.phone === phone);
+    if (existing) {
+      Object.assign(existing, { name, createdAt });
+      return clone(existing);
+    }
+    if (signups.length >= MAX_DATE_SIGNUPS) throw new Error("Too many save-the-date names.");
+    const signup = { id: newId(6), name, phone, createdAt };
+    signups.push(signup);
+    return clone(signup);
+  }
+
+  async removeDateSignup(id: string) {
+    data().signups = data().signups.filter((s) => s.id !== id);
   }
 
   async listTables() {

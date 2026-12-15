@@ -15,3 +15,8 @@ export function personalLink(inviteId: string): string {
 export function displayLink(inviteId: string): string {
   return personalLink(inviteId).replace(/^https?:\/\//, "");
 }
+
+/** The public save-the-date page, sent to guests before the invitations. */
+export function saveTheDateLink(): string {
+  return `${siteUrl()}/save-the-date`;
+}

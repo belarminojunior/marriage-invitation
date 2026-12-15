@@ -37,6 +37,18 @@ export interface SeatingTable {
   capacity: number;
 }
 
+/** Someone who reserved the date on the public save-the-date page, before getting an invite. */
+export interface DateSignup {
+  id: string;
+  name: string;
+  /** WhatsApp number in international form (see phone.ts). */
+  phone: string;
+  createdAt: string;
+}
+
+/** Most names the save-the-date page accepts, so a misused public form can't flood the sheet. */
+export const MAX_DATE_SIGNUPS = 3000;
+
 export type ResetMode = "progress" | "all";
 
 export interface NewInvite {
@@ -83,6 +95,12 @@ export interface WeddingStore {
   /** The event details the couple fills in on the admin app ("Evento" tab of the sheet). */
   getEvent(): Promise<EventSettings>;
   updateEvent(patch: Partial<EventSettings>): Promise<EventSettings>;
+
+  /** People who reserved the date on the save-the-date page, newest first. */
+  listDateSignups(): Promise<DateSignup[]>;
+  /** Adds someone. The same number twice updates that person's name instead of adding a second row. */
+  addDateSignup(name: string, phone: string): Promise<DateSignup>;
+  removeDateSignup(id: string): Promise<void>;
 
   listTables(): Promise<SeatingTable[]>;
   addTable(name: string, capacity: number): Promise<SeatingTable>;

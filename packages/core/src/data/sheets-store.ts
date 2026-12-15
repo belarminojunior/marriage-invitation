@@ -6,8 +6,10 @@ import { personalLink } from "../site";
 import { defaultInviteLabel, newId, nowStamp } from "./invite-helpers";
 import {
   GiftTakenError,
+  MAX_DATE_SIGNUPS,
   NotFoundError,
   type Attendance,
+  type DateSignup,
   type Gift,
   type Invite,
   type InvitePatch,
@@ -25,6 +27,7 @@ import {
  *  - "Presentes":  the gift list and who reserved each gift.
  *  - "Mesas":      seating tables, with formulas showing who sits where.
  *  - "Evento":     the event details (names, date, venue, photos…) edited on the admin app.
+ *  - "Save the date": names and WhatsApp numbers left on the public save-the-date page.
  *
  * The couple can edit the sheet by hand; the app re-reads it on every request.
  */
@@ -34,6 +37,7 @@ const SHEET = {
   gifts: "Presentes",
   tables: "Mesas",
   event: "Evento",
+  signups: "Save the date",
 } as const;
 
 const HEADERS = {
@@ -41,6 +45,7 @@ const HEADERS = {
   gifts: ["ID", "Presente", "Categoria", "Estado", "Reservado por", "Convite ID", "Data"],
   tables: ["N.º", "Nome da mesa", "Lugares", "Ocupados", "Quem está sentado"],
   event: ["Chave", "Campo", "Valor"],
+  signups: ["ID", "Nome", "WhatsApp", "Data"],
 } as const;
 
 const ATTENDANCE_TEXT: Record<Attendance, string> = { yes: "Vem", no: "Não vem", "": "Por responder" };
@@ -78,7 +83,7 @@ const CACHE_TTL_MS = 15_000;
 
 type TabKey = keyof typeof SHEET;
 type Snapshot = Record<TabKey, string[][]>;
-const RANGES: Record<TabKey, string> = { guests: "A2:J", gifts: "A2:G", tables: "A2:C", event: "A2:C" };
+const RANGES: Record<TabKey, string> = { guests: "A2:J", gifts: "A2:G", tables: "A2:C", event: "A2:C", signups: "A2:D" };
 
 interface GuestRow {
   rowNumber: number;
@@ -562,6 +567,48 @@ export class SheetsStore implements WeddingStore {
         await this.appendRows(SHEET.event, missingRows.map(({ key, label }) => [key, label, eventValueToText(key, next)]));
       }
       return next;
+    });
+  }
+
+  // ---------------------------------------------------------------- save the date
+
+  private async readSignupRows(fresh = false): Promise<{ signup: DateSignup; rowNumber: number }[]> {
+    const rows = await this.readRows("signups", fresh);
+    return rows
+      .map((values, i) => ({
+        rowNumber: i + 2,
+        signup: { id: cell(values, 0), name: cell(values, 1), phone: cell(values, 2), createdAt: cell(values, 3) },
+      }))
+      .filter(({ signup }) => signup.id && signup.name);
+  }
+
+  async listDateSignups() {
+    return (await this.readSignupRows()).map(({ signup }) => signup).reverse();
+  }
+
+  addDateSignup(name: string, phone: string) {
+    return exclusive(async () => {
+      const rows = await this.readSignupRows(true);
+      const createdAt = nowStamp(wedding.timeZone);
+      const existing = rows.find(({ signup }) => signup.phone === phone);
+      if (existing) {
+        const signup = { ...existing.signup, name, createdAt };
+        await this.writeRanges([
+          { range: `${SHEET.signups}!B${existing.rowNumber}:D${existing.rowNumber}`, values: [[name, phone, createdAt]] },
+        ]);
+        return signup;
+      }
+      if (rows.length >= MAX_DATE_SIGNUPS) throw new Error("Too many save-the-date names.");
+      const signup: DateSignup = { id: newId(6), name, phone, createdAt };
+      await this.appendRows(SHEET.signups, [[signup.id, signup.name, signup.phone, signup.createdAt]]);
+      return signup;
+    });
+  }
+
+  removeDateSignup(id: string) {
+    return exclusive(async () => {
+      const row = (await this.readSignupRows(true)).find(({ signup }) => signup.id === id);
+      if (row) await this.deleteRow(SHEET.signups, row.rowNumber);
     });
   }
 
