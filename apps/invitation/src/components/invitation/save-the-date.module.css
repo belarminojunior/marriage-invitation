@@ -1,0 +1,366 @@
+/* Save-the-date page: one screen, no scrolling. Colours and fonts come from the chosen template. */
+
+.screen {
+  height: 100vh;
+  /* The visible height, which changes as the phone's address bar shows or hides. */
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--paper);
+  color: var(--ink);
+}
+
+/* ------------------------------------------------------------------ photo with "Save the date" */
+
+.photo {
+  position: relative;
+  flex: 1 1 58%;
+  min-height: 0;
+  overflow: hidden;
+  background: var(--ink-deep);
+}
+
+.photo img,
+.photoEmpty {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  animation: photoIn 1.6s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+.photoEmpty {
+  display: grid;
+  place-items: center;
+  color: var(--cream-soft);
+  background: linear-gradient(160deg, var(--ink-deep), #3a3631);
+}
+
+/* Darkens the bottom of the photo so the white title always reads. */
+.photo::after {
+  content: "";
+  position: absolute;
+  inset: 45% 0 0;
+  background: linear-gradient(to bottom, transparent, rgba(0, 0, 0, 0.55));
+  pointer-events: none;
+}
+
+.title {
+  position: absolute;
+  z-index: 1;
+  left: 0;
+  right: 0;
+  bottom: clamp(14px, 4svh, 36px);
+  margin: 0;
+  padding: 0 16px;
+  text-align: center;
+  font-family: var(--script);
+  font-size: clamp(50px, 15vw, 96px);
+  font-weight: var(--title-weight, 400);
+  font-style: var(--title-style, normal);
+  text-transform: var(--title-transform, none);
+  letter-spacing: var(--title-tracking, normal);
+  line-height: 1;
+  color: #fff;
+  text-shadow: 0 2px 18px rgba(0, 0, 0, 0.35);
+  animation: titleIn 1.2s 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+/* ------------------------------------------------------------------ names, date, city */
+
+.panel {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(6px, 1.4svh, 12px);
+  padding: clamp(18px, 3.6svh, 36px) 24px clamp(18px, 3.6svh, 34px);
+  text-align: center;
+  animation: panelIn 1s 0.9s ease both;
+}
+
+.names {
+  margin: 0;
+  font-family: var(--serif);
+  font-size: clamp(15px, 4.4vw, 20px);
+  letter-spacing: 4px;
+  text-transform: uppercase;
+}
+
+.names span {
+  color: var(--gold-text);
+}
+
+.date {
+  margin: 0;
+  font-family: var(--serif);
+  font-size: clamp(30px, 9.5vw, 46px);
+  font-weight: 300;
+  letter-spacing: clamp(4px, 1.6vw, 9px);
+  line-height: 1.1;
+}
+
+.city {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 4px;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.follow {
+  margin: 0;
+  font-size: 10px;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: var(--bronze);
+}
+
+.cta {
+  margin-top: clamp(4px, 1.2svh, 10px);
+  min-width: 220px;
+  min-height: 52px;
+  padding: 0 28px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--gold-light);
+  font-family: var(--sans);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 2.5px;
+  text-transform: uppercase;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  cursor: pointer;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.cta:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.18);
+}
+
+.cta[aria-disabled="true"] {
+  background: var(--line-strong);
+  color: var(--text-muted);
+  box-shadow: none;
+  transform: none;
+}
+
+/* Computers: photo on the left, names and date on the right. */
+@media (min-width: 900px) {
+  .screen {
+    flex-direction: row;
+  }
+
+  .photo {
+    flex: 1 1 55%;
+  }
+
+  .panel {
+    flex: 1 1 45%;
+    justify-content: center;
+    gap: 16px;
+  }
+
+  .title {
+    font-size: clamp(72px, 7vw, 120px);
+    bottom: 48px;
+  }
+
+  .names {
+    font-size: 22px;
+  }
+
+  .date {
+    font-size: 56px;
+  }
+}
+
+/* ------------------------------------------------------------------ the form, over the page */
+
+.sheet {
+  width: 100%;
+  max-width: 440px;
+  max-height: 100dvh;
+  margin: auto auto 0;
+  padding: 0;
+  border: 0;
+  border-radius: 26px 26px 0 0;
+  background: var(--paper-light);
+  color: var(--ink);
+  overflow: auto;
+}
+
+.sheet[open] {
+  animation: sheetUp 0.35s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.sheet::backdrop {
+  background: rgba(0, 0, 0, 0.45);
+  backdrop-filter: blur(2px);
+}
+
+@media (min-width: 600px) {
+  .sheet {
+    margin: auto;
+    border-radius: 26px;
+  }
+}
+
+.sheetBody {
+  position: relative;
+  padding: 30px 24px calc(26px + env(safe-area-inset-bottom));
+}
+
+.close {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.form,
+.thanks {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.thanks {
+  align-items: center;
+  text-align: center;
+}
+
+.sheetTitle {
+  margin: 0;
+  padding-right: 36px;
+  font-family: var(--script);
+  font-size: calc(40px * var(--title-scale, 1));
+  font-weight: var(--title-weight, 400);
+  font-style: var(--title-style, normal);
+  text-transform: var(--title-transform, none);
+  letter-spacing: var(--title-tracking, normal);
+  line-height: 1.1;
+  color: var(--gold-text);
+}
+
+.thanks .sheetTitle {
+  padding: 0;
+}
+
+.sheetText {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--text-soft);
+}
+
+.label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+}
+
+.input {
+  min-height: 52px;
+  padding: 12px 16px;
+  border-radius: 12px;
+  border: 1px solid var(--line-strong);
+  background: #fff;
+  color: var(--ink);
+  /* 16px stops phones from zooming in when the field gets focus. */
+  font-size: 16px;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.input:focus-visible {
+  outline: 2px solid var(--gold-text);
+  outline-offset: 1px;
+}
+
+.form .cta {
+  width: 100%;
+  margin-top: 4px;
+}
+
+.error {
+  margin: 0;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: var(--danger-bg);
+  color: var(--danger-fg);
+  font-size: 13px;
+}
+
+.linkButton {
+  min-height: 44px;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.honeypot {
+  position: absolute;
+  left: -10000px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+/* ------------------------------------------------------------------ motion */
+
+@keyframes photoIn {
+  from { transform: scale(1.08); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+
+@keyframes titleIn {
+  from { transform: translateY(18px); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+
+@keyframes panelIn {
+  from { transform: translateY(12px); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+
+@keyframes sheetUp {
+  from { transform: translateY(40px); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .photo img,
+  .photoEmpty,
+  .title,
+  .panel,
+  .sheet[open] {
+    animation: none;
+  }
+}
